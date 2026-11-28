@@ -523,7 +523,37 @@ const OverlayKPI = ({
   )
 }
 
-function PayrollStaff(props) {
+// Bản BETA: dùng API bảng lương mới (/nhan-vien/bang-luong-moi, cùng cấu trúc kết quả).
+// Người dùng tự bật/tắt, lưu theo trình duyệt. Thử trên ~100 khách hàng rồi mới thay chính thức.
+const BETA_KEY = 'payroll_beta_api'
+
+const readBeta = () => {
+  try {
+    return window.localStorage.getItem(BETA_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+const writeBeta = v => {
+  try {
+    window.localStorage.setItem(BETA_KEY, v ? '1' : '0')
+  } catch {
+    // trình duyệt chặn localStorage: chỉ giữ trong phiên
+  }
+}
+
+function PayrollStaff({ title = 'Bảng lương nhân viên' }) {
+  const [beta, setBeta] = useState(readBeta)
+  const getList = beta
+    ? reportsApi.getListStaffPayrollNew
+    : reportsApi.getListStaffPayroll
+
+  const onToggleBeta = e => {
+    const v = e.target.checked
+    writeBeta(v)
+    setBeta(v)
+  }
   const { CrStockID, Stocks, GlobalConfig } = useSelector(({ auth }) => ({
     CrStockID: auth?.Info?.CrStockID || '',
     Stocks: auth?.Info?.Stocks || [],
@@ -566,7 +596,7 @@ function PayrollStaff(props) {
   useEffect(() => {
     getListPayroll()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters])
+  }, [filters, beta])
 
   const getListPayroll = async (isLoading = true, callback) => {
     isLoading && setLoading(true)
@@ -576,9 +606,14 @@ function PayrollStaff(props) {
     //   mon: filters.Mon ? moment(filters.Mon).format('MM/YYYY') : '',
     //   UserID: ''
     // })
-    reportsApi
-      .getListStaffPayroll(BrowserHelpers.getRequestParamsList(filters))
+    getList(BrowserHelpers.getRequestParamsList(filters))
       .then(({ data }) => {
+        // BETA: server chưa có API mới (không trả Items) -> quay về bảng lương cũ
+        if (beta && !data.isRight && !data.error && !data.result?.Items) {
+          writeBeta(false)
+          setBeta(false)
+          return
+        }
         if (data.isRight) {
           PermissionHelpers.ErrorAccess(data.error)
           setLoading(false)
@@ -716,7 +751,7 @@ function PayrollStaff(props) {
       FuncStart: () => setLoadingExport(true),
       FuncEnd: () => setLoadingExport(false),
       FuncApi: () =>
-        reportsApi.getListStaffPayroll(
+        getList(
           BrowserHelpers.getRequestParamsList(filters, {
             Total: PageTotal
           })
@@ -1443,9 +1478,7 @@ function PayrollStaff(props) {
     <div className="py-main">
       <div className="subheader d-flex justify-content-between align-items-center">
         <div className="flex-1">
-          <span className="text-uppercase font-size-xl fw-600">
-            Bảng lương nhân viên
-          </span>
+          <span className="text-uppercase font-size-xl fw-600">{title}</span>
           <span className="ps-0 ps-lg-3 text-muted d-block d-lg-inline-block">
             {StockName}
           </span>
@@ -1477,6 +1510,27 @@ function PayrollStaff(props) {
       <div className="bg-white rounded">
         <div className="border-gray-200 px-20px py-15px border-bottom d-flex align-items-center justify-content-between">
           <div className="fw-500 font-size-lg">Danh sách nhân viên</div>
+          <div className="form-check form-switch d-flex align-items-center gap-2 mb-0 min-h-auto">
+            <input
+              className="form-check-input mt-0 cursor-pointer"
+              type="checkbox"
+              role="switch"
+              id="payroll-beta"
+              checked={beta}
+              onChange={onToggleBeta}
+              disabled={loading}
+            />
+            <label
+              className="form-check-label cursor-pointer user-select-none"
+              htmlFor="payroll-beta"
+              title="Dùng cách tính bảng lương mới (nhanh hơn, cùng kết quả). Đang thử nghiệm."
+            >
+              Bản BETA
+              <span className="d-none d-md-inline text-muted ms-1">
+                (tính nhanh hơn)
+              </span>
+            </label>
+          </div>
         </div>
         <div className="p-20px">
           <ReactTableV7

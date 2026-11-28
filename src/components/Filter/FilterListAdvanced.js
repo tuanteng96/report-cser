@@ -32,15 +32,24 @@ import { useApp } from 'src/app/App'
 import AsyncSelectCategoriesSPNVL from '../Selects/AsyncSelectCategoriesSPNVL'
 import { ArrayHeplers } from 'src/helpers/ArrayHeplers'
 import { SelectTagsOrder } from '../Selects/SelectTagsOrder'
+import { DATE_PRESETS, rangeOfPreset } from 'src/helpers/DatePresets'
 
-// Kiểu thanh toán (chỉ hiện khi bộ lọc có trường PayTypes)
+// Kiểu thanh toán (chỉ hiện khi bộ lọc có trường PayTypes).
+// Khấu trừ không có trong bộ lọc — báo cáo luôn tải kèm khấu trừ.
 const PAY_TYPE_OPTIONS = [
   { value: 'MOI', label: 'Thanh toán mới' },
-  { value: 'NO', label: 'Thanh toán nợ' },
-  { value: 'KHAU_TRU', label: 'Khấu trừ' }
+  { value: 'NO', label: 'Thanh toán nợ' }
 ]
 
 registerLocale('vi', vi) // register it with the name you want
+
+// Kỳ báo cáo theo tháng/quý/năm/khoảng tháng (không chọn ngày) — dùng khi filters có PeriodType
+const PERIOD_TYPES = [
+  { value: 'MONTH', label: 'Xem theo tháng' },
+  { value: 'QUARTER', label: 'Xem theo quý' },
+  { value: 'YEAR', label: 'Xem theo năm' },
+  { value: 'RANGE', label: 'Khoảng tháng (từ tháng – đến tháng)' }
+]
 
 const {
   VoucherList,
@@ -97,9 +106,13 @@ function FilterListAdvanced({
   onRefresh,
   onExport,
   isWarehouse = false,
+  categoriesSPNVL = false, // true: ô Danh mục chỉ lấy nhóm Sản phẩm + NVL (không thêm "Kho tổng")
+  fieldLabels = {}, // (tuỳ chọn) đổi nhãn ô lọc theo trang, vd { CategoriesId: 'Phân nhóm' }
   regimes,
   onStocksListChange, // (tuỳ chọn) nhận danh sách cơ sở được phép xem
-  showDebtStatus = true // false: ẩn ô "Nợ" (Còn nợ / Hết nợ)
+  showDebtStatus = true, // false: ẩn ô "Nợ" (Còn nợ / Hết nợ)
+  datePresets = DATE_PRESETS, // (tuỳ chọn) danh sách kỳ nhanh riêng của trang
+  serviceOptions // (tuỳ chọn) { groups: [{value,label}], services: [{value,label,group}] } cho ServiceGroupID / ServiceID
 }) {
   const {
     Stocks,
@@ -354,12 +367,133 @@ function FilterListAdvanced({
                       />
                     </div>
                   )}
+                  {'PeriodType' in values && (
+                    <>
+                      <div className="form-group mb-20px">
+                        <label>Xem theo</label>
+                        <Select
+                          name="PeriodType"
+                          classNamePrefix="select"
+                          options={PERIOD_TYPES}
+                          className="select-control"
+                          value={PERIOD_TYPES.filter(
+                            item => item.value === values?.PeriodType
+                          )}
+                          onChange={otp =>
+                            setFieldValue(
+                              'PeriodType',
+                              otp ? otp.value : 'MONTH',
+                              false
+                            )
+                          }
+                          isSearchable={false}
+                        />
+                      </div>
+                      {values.PeriodType === 'RANGE' ? (
+                        <div className="mb-20px d-flex gap-2">
+                          <div className="form-group flex-1">
+                            <label>Từ tháng</label>
+                            <DatePicker
+                              locale="vi"
+                              selected={values.MonthFrom}
+                              onChange={date =>
+                                setFieldValue('MonthFrom', date, false)
+                              }
+                              placeholderText="MM/yyyy"
+                              className="form-control"
+                              dateFormat="MM/yyyy"
+                              showMonthYearPicker
+                              showFullMonthYearPicker
+                              maxDate={values.MonthTo || undefined}
+                            />
+                          </div>
+                          <div className="form-group flex-1">
+                            <label>Đến tháng</label>
+                            <DatePicker
+                              locale="vi"
+                              selected={values.MonthTo}
+                              onChange={date =>
+                                setFieldValue('MonthTo', date, false)
+                              }
+                              placeholderText="MM/yyyy"
+                              className="form-control"
+                              dateFormat="MM/yyyy"
+                              showMonthYearPicker
+                              showFullMonthYearPicker
+                              minDate={values.MonthFrom || undefined}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mb-20px form-group">
+                          <label>
+                            {values.PeriodType === 'YEAR'
+                              ? 'Chọn năm'
+                              : values.PeriodType === 'QUARTER'
+                              ? 'Chọn quý'
+                              : 'Chọn tháng'}
+                          </label>
+                          <DatePicker
+                            locale="vi"
+                            selected={values.PeriodDate}
+                            onChange={date =>
+                              setFieldValue('PeriodDate', date, false)
+                            }
+                            className="form-control"
+                            dateFormat={
+                              values.PeriodType === 'YEAR'
+                                ? 'yyyy'
+                                : values.PeriodType === 'QUARTER'
+                                ? 'QQQ/yyyy'
+                                : 'MM/yyyy'
+                            }
+                            showMonthYearPicker={values.PeriodType === 'MONTH'}
+                            showFullMonthYearPicker={
+                              values.PeriodType === 'MONTH'
+                            }
+                            showQuarterYearPicker={
+                              values.PeriodType === 'QUARTER'
+                            }
+                            showYearPicker={values.PeriodType === 'YEAR'}
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {'DatePreset' in values && (
+                    <div className="form-group mb-20px">
+                      <label>Kỳ báo cáo</label>
+                      <Select
+                        name="DatePreset"
+                        placeholder="Chọn kỳ"
+                        classNamePrefix="select"
+                        options={datePresets}
+                        className="select-control"
+                        value={datePresets.filter(
+                          item => item.value === values?.DatePreset
+                        )}
+                        onChange={otp => {
+                          const value = otp ? otp.value : 'CUSTOM'
+                          setFieldValue('DatePreset', value, false)
+                          const range = rangeOfPreset(value)
+                          if (range) {
+                            setFieldValue('DateStart', range[0], false)
+                            setFieldValue('DateEnd', range[1], false)
+                          }
+                        }}
+                        isSearchable={false}
+                        noOptionsMessage={() => 'Không có dữ liệu'}
+                      />
+                    </div>
+                  )}
                   {'DateStart' in values && (
                     <div className="mb-20px form-group">
                       <label>Ngày bắt đầu</label>
                       <DatePicker
                         onChange={date => {
                           setFieldValue('DateStart', date, false)
+                          'DatePreset' in values &&
+                            setFieldValue('DatePreset', 'CUSTOM', false)
                         }}
                         selected={values.DateStart}
                         placeholderText="Chọn ngày"
@@ -384,6 +518,8 @@ function FilterListAdvanced({
                       <DatePicker
                         onChange={date => {
                           setFieldValue('DateEnd', date, false)
+                          'DatePreset' in values &&
+                            setFieldValue('DatePreset', 'CUSTOM', false)
                         }}
                         selected={values.DateEnd}
                         placeholderText="Chọn ngày"
@@ -399,6 +535,62 @@ function FilterListAdvanced({
                           Action: 'maxDate',
                           Type: 'THEO_NGAY'
                         })}
+                      />
+                    </div>
+                  )}
+                  {serviceOptions && 'ServiceGroupID' in values && (
+                    <div className="form-group mb-20px">
+                      <label>Nhóm dịch vụ</label>
+                      <Select
+                        name="ServiceGroupID"
+                        placeholder="Tất cả nhóm"
+                        classNamePrefix="select"
+                        className="select-control"
+                        isClearable
+                        options={serviceOptions.groups}
+                        value={serviceOptions.groups.filter(
+                          o => o.value === values.ServiceGroupID
+                        )}
+                        onChange={otp => {
+                          const v = otp ? otp.value : ''
+                          setFieldValue('ServiceGroupID', v, false)
+                          const svc = serviceOptions.services.find(
+                            o => o.value === values.ServiceID
+                          )
+                          if (v && svc && svc.group !== v)
+                            setFieldValue('ServiceID', '', false)
+                        }}
+                        noOptionsMessage={() => 'Không có dữ liệu'}
+                        menuPosition="fixed"
+                      />
+                    </div>
+                  )}
+                  {serviceOptions && 'ServiceID' in values && (
+                    <div className="form-group mb-20px">
+                      <label>Dịch vụ</label>
+                      <Select
+                        name="ServiceID"
+                        placeholder="Tất cả dịch vụ"
+                        classNamePrefix="select"
+                        className="select-control"
+                        isClearable
+                        options={serviceOptions.services.filter(
+                          o =>
+                            !values.ServiceGroupID ||
+                            o.group === values.ServiceGroupID
+                        )}
+                        value={serviceOptions.services.filter(
+                          o => o.value === values.ServiceID
+                        )}
+                        onChange={otp =>
+                          setFieldValue(
+                            'ServiceID',
+                            otp ? otp.value : '',
+                            false
+                          )
+                        }
+                        noOptionsMessage={() => 'Không có dữ liệu'}
+                        menuPosition="fixed"
                       />
                     </div>
                   )}
@@ -1235,8 +1427,10 @@ function FilterListAdvanced({
                       )}
                       {'CategoriesId' in values && (
                         <div className="form-group mb-20px">
-                          <label>Danh mục</label>
-                          {isWarehouse ? (
+                          <label>
+                            {fieldLabels.CategoriesId || 'Danh mục'}
+                          </label>
+                          {isWarehouse || categoriesSPNVL ? (
                             <AsyncSelectCategoriesSPNVL
                               menuPlacement="top"
                               isClearable={true}
@@ -1279,7 +1473,7 @@ function FilterListAdvanced({
                       )}
                       {'BrandId' in values && (
                         <div className="form-group mb-20px">
-                          <label>Nhãn hàng</label>
+                          <label>{fieldLabels.BrandId || 'Nhãn hàng'}</label>
                           <AsyncSelectBrands
                             menuPlacement="top"
                             isClearable={true}
@@ -1610,23 +1804,24 @@ function FilterListAdvanced({
                   )}
                 </div>
                 <div className="filter-box__footer p-20px d-flex justify-content-end">
-                  {(GlobalConfig?.Admin?.byAdminExcel
-                    ? AuthID === 1
-                    : !GlobalConfig?.Admin?.byAdminExcel) && (
-                    <button
-                      type="button"
-                      className={clsx(
-                        'btn btn-primary me-2 max-w-135px text-truncate',
-                        (loadingExport || loading || GGLoading) &&
-                          'spinner spinner-white spinner-right'
-                      )}
-                      disabled={loadingExport || GGLoading}
-                      onClick={onExport}
-                    >
-                      <i className="far fa-file-excel pr-8px"></i>
-                      {GGLoading ? 'Đang tải tài nguyên ...' : 'Xuất Excel'}
-                    </button>
-                  )}
+                  {onExport &&
+                    (GlobalConfig?.Admin?.byAdminExcel
+                      ? AuthID === 1
+                      : !GlobalConfig?.Admin?.byAdminExcel) && (
+                      <button
+                        type="button"
+                        className={clsx(
+                          'btn btn-primary me-2 max-w-135px text-truncate',
+                          (loadingExport || loading || GGLoading) &&
+                            'spinner spinner-white spinner-right'
+                        )}
+                        disabled={loadingExport || GGLoading}
+                        onClick={onExport}
+                      >
+                        <i className="far fa-file-excel pr-8px"></i>
+                        {GGLoading ? 'Đang tải tài nguyên ...' : 'Xuất Excel'}
+                      </button>
+                    )}
                   <button
                     type="button"
                     className={clsx(

@@ -120,7 +120,7 @@ describe('SalesNewDebt', () => {
     expect(reportsApi.getSalesPayment).toHaveBeenCalledTimes(1)
     expect(lastCall()).toMatchObject({
       StockIDs: '22',
-      PayType: 'MOI,NO',
+      PayType: 'MOI,NO', // khấu trừ đã gộp vào dòng Mới / Thu nợ (SQL)
       PageIndex: 1,
       PageSize: 15
     })

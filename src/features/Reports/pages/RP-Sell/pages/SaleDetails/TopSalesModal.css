@@ -1,0 +1,281 @@
+/* Popup TOP bán hàng / TOP doanh số — mọi class có tiền tố ts- */
+.ts-dlg {
+  --ts-line: #e4e8ef;
+  --ts-line-soft: #eef1f6;
+  --ts-text: #0f172a;
+  --ts-muted: #5b6678;
+  --ts-muted-2: #8a94a6;
+  --ts-accent: #1a6fea;
+  --ts-accent-bg: #e8f1ff;
+  color: var(--ts-text);
+}
+.ts-dlg .modal-content {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ts-dlg .ts-head {
+  padding: 18px 28px 12px;
+  border-bottom: 0;
+}
+.ts-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.ts-meta {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ts-muted);
+}
+
+/* Tab */
+.ts-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--ts-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ts-tabs::-webkit-scrollbar {
+  display: none;
+}
+.ts-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ts-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.ts-tab:hover {
+  color: var(--ts-text);
+}
+.ts-tab.is-active {
+  color: var(--ts-accent);
+  border-bottom-color: var(--ts-accent);
+}
+.ts-tab:focus-visible {
+  outline: 2px solid var(--ts-accent);
+  outline-offset: -2px;
+  border-radius: 6px 6px 0 0;
+}
+.ts-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ts-muted);
+  background: #f1f3f7;
+  border-radius: 999px;
+}
+.ts-tab.is-active .ts-count {
+  color: var(--ts-accent);
+  background: var(--ts-accent-bg);
+}
+
+/* Thân */
+.ts-dlg .ts-body {
+  padding: 12px 28px 22px;
+}
+.ts-loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+.ts-empty,
+.ts-error {
+  padding: 28px 12px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ts-muted);
+}
+.ts-error {
+  color: #d63a3a;
+  background: #fdecec;
+  border-radius: 8px;
+}
+
+/* Bảng */
+.ts-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ts-c-rank {
+  width: 52px;
+}
+.ts-c-qty {
+  width: 90px;
+}
+.ts-c-money {
+  width: 140px;
+}
+.ts-table th {
+  padding: 10px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ts-muted);
+  border-bottom: 1px solid var(--ts-line);
+}
+.ts-table td {
+  padding: 10px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ts-line-soft);
+}
+.ts-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ts-table tbody tr:hover td {
+  background: #f8fafc;
+}
+.ts-table .ts-r {
+  text-align: right;
+}
+.ts-table .ts-c {
+  text-align: center;
+}
+.ts-table th.is-sort {
+  color: var(--ts-accent);
+}
+.ts-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ts-muted);
+}
+.ts-num.is-sort {
+  font-weight: 700;
+  color: var(--ts-text);
+}
+.ts-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ts-muted);
+  background: #f1f3f7;
+  border-radius: 50%;
+}
+.ts-rank.is-top1 {
+  color: #8a5a00;
+  background: #ffe7a3;
+}
+.ts-rank.is-top2 {
+  color: #475569;
+  background: #e2e8f0;
+}
+.ts-rank.is-top3 {
+  color: #8a4b1c;
+  background: #f6d7bf;
+}
+.ts-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.ts-badge {
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ts-badge.f1 {
+  color: #1a6fea;
+  background: #e8f1ff;
+}
+.ts-badge.f2 {
+  color: #6d4bd8;
+  background: #efeafd;
+}
+.ts-badge.f3 {
+  color: #b7791f;
+  background: #fdf1dc;
+}
+.ts-bar {
+  height: 4px;
+  margin-top: 6px;
+  background: #eef2f7;
+  border-radius: 2px;
+}
+.ts-bar i {
+  display: block;
+  height: 4px;
+  background: var(--ts-accent);
+  border-radius: 2px;
+}
+.ts-foot {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ts-muted-2);
+  text-align: right;
+}
+
+/* Nút mở popup trên tiêu đề trang */
+.ts-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #1a6fea;
+  background: #e8f1ff;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.ts-open:hover {
+  border-color: #1a6fea;
+}
+
+@media (max-width: 640px) {
+  .ts-dlg .ts-head {
+    padding: 14px 16px 10px;
+  }
+  .ts-tabs {
+    padding: 0 12px;
+  }
+  .ts-dlg .ts-body {
+    padding: 8px 12px 16px;
+  }
+  .ts-c-rank {
+    width: 40px;
+  }
+  .ts-c-qty {
+    width: 54px;
+  }
+  .ts-c-money {
+    width: 104px;
+  }
+  .ts-table th,
+  .ts-table td {
+    padding: 9px 4px;
+  }
+  .ts-open {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}

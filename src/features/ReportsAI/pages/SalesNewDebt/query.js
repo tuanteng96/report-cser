@@ -35,6 +35,13 @@ const toPayType = PayType =>
       .filter(x => PAY_TYPES.includes(x))
   ).join(',')
 
+/**
+ * Bộ lọc chỉ có Mới / Nợ. Khấu trừ không còn là dòng riêng: SQL gộp vào dòng
+ * Mới (cùng ngày tạo đơn) hoặc Thu nợ (ngày sau). [] (không chọn) = tất cả.
+ */
+export const payTypesOf = types =>
+  (Array.isArray(types) ? types : []).filter(t => t === 'MOI' || t === 'NO')
+
 const toInt = (n, fallback) => {
   const v = parseInt(n, 10)
   return Number.isFinite(v) && v > 0 ? v : fallback
@@ -62,12 +69,25 @@ export const buildSalesPaymentParams = (
   }
 }
 
+// SQL trả loại dạng chữ ở cột PayType ("Thanh toán mới" / "Thanh toán nợ" / "Khấu trừ"),
+// có thể không có PayCode -> suy ra mã MOI / NO / KHAU_TRU.
+export const toPayCode = row => {
+  const code = String(row?.PayCode ?? '').trim().toUpperCase()
+  if (PAY_TYPES.includes(code)) return code
+  const t = String(row?.PayType ?? '').trim().toLowerCase()
+  if (PAY_TYPES.includes(t.toUpperCase())) return t.toUpperCase()
+  if (t.includes('mới')) return 'MOI'
+  if (t.includes('nợ')) return 'NO'
+  if (t.includes('khấu trừ')) return 'KHAU_TRU'
+  return code || 'KHAC'
+}
+
 /**
  * Tách phản hồi: data[0][0] = dòng tổng hợp, data[1] = danh sách của trang hiện tại.
  */
 export const parseSalesPayment = res => {
   const summary = res?.data?.[0]?.[0] || {}
-  const items = res?.data?.[1] || []
+  const items = (res?.data?.[1] || []).map(r => ({ ...r, PayCode: toPayCode(r) }))
   return {
     items,
     summary,

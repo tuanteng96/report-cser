@@ -7,8 +7,14 @@ import reportsApi from 'src/api/reports.api'
 import { PermissionHelpers } from 'src/helpers/PermissionHelpers'
 import Swal from 'sweetalert2'
 import TablePagination from 'src/components/Tables/TablePagination'
-import { buildSalesPaymentParams, parseSalesPayment } from './query'
+import {
+  buildSalesPaymentParams,
+  parseSalesPayment,
+  payTypesOf
+} from './query'
 import PaymentReport from './PaymentReport'
+import ActualSellModal from './ActualSellModal'
+import { buildPaymentSheet, saveSheet } from './excel'
 import './SalesNewDebt.css'
 
 import moment from 'moment'
@@ -30,13 +36,13 @@ function SalesNewDebt(props) {
     DateEnd: new Date(), // Ngày kết thúc
     Pi: 1, // Trang hiện tại
     Ps: 15, // Số lượng item
-    PayTypes: ['MOI', 'NO'] // MOI = mới, NO = thu nợ, KHAU_TRU = khấu trừ; [] = tất cả
+    PayTypes: ['MOI', 'NO'] // MOI = mới, NO = thu nợ; [] = tất cả. khấu trừ đã gộp vào dòng Mới / Thu nợ (SQL)
   })
   // Id các cơ sở hiển thị trong bộ lọc (đã lọc theo quyền). null = chưa biết.
   const [visibleStockIds, setVisibleStockIds] = useState(null)
   const [StockName, setStockName] = useState('')
   const [loading, setLoading] = useState(false)
-  const [loadingExport] = useState(false)
+  const [loadingExport, setLoadingExport] = useState(false)
   const [isFilter, setIsFilter] = useState(false)
   const [ListData, setListData] = useState([])
   const [Summary, setSummary] = useState({})
@@ -44,6 +50,8 @@ function SalesNewDebt(props) {
   const [pageCount, setPageCount] = useState(0)
   // Tham số của lần tải gần nhất (hiển thị khoảng ngày, vị trí dòng)
   const [lastParams, setLastParams] = useState(null)
+  // Popup Doanh số thực thu (thay trang /ban-hang/doanh-so-thuc-thu)
+  const [showActual, setShowActual] = useState(false)
 
   // Cơ sở đã chọn (chỉ giữ nếu người dùng được phép xem); [] = tất cả cơ sở hiển thị
   const selectedStockIds = useMemo(() => {
@@ -98,7 +106,11 @@ function SalesNewDebt(props) {
       return
     }
     const params = buildSalesPaymentParams(
-      { ...filters, StockIDs: selectedStockIds, PayType: filters.PayTypes },
+      {
+        ...filters,
+        StockIDs: selectedStockIds,
+        PayType: payTypesOf(filters.PayTypes)
+      },
       visibleStockIds
     )
     const key = JSON.stringify(params)
@@ -172,8 +184,52 @@ function SalesNewDebt(props) {
     setIsFilter(false)
   }
 
-  // TODO: xuất Excel khi có API mới
-  const onExport = () => {}
+  // Xuất Excel danh sách thanh toán: tải TẤT CẢ dòng theo bộ lọc hiện tại (không chỉ trang đang xem)
+  const onExport = async () => {
+    if (loadingExport || !visibleStockIds?.length) return
+    setLoadingExport(true)
+    try {
+      const base = buildSalesPaymentParams(
+        {
+          ...filters,
+          StockIDs: selectedStockIds,
+          PayType: payTypesOf(filters.PayTypes)
+        },
+        visibleStockIds
+      )
+      const params = {
+        ...base,
+        PageIndex: 1,
+        PageSize: Math.max(PageTotal || 0, 1000)
+      }
+      const { data } = await reportsApi.getSalesPayment(params)
+      if (data?.isRight || data?.error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Không xuất được Excel',
+          text: (typeof data.error === 'string' && data.error) || ''
+        })
+        return
+      }
+      const { items } = parseSalesPayment(data)
+      const stockName = id =>
+        Stocks.find(s => Number(s.ID) === Number(id))?.Title || String(id || '')
+      const range =
+        params.From === params.To
+          ? moment(params.From).format('DD-MM-YYYY')
+          : `${moment(params.From).format('DD-MM-YYYY')}_${moment(params.To).format('DD-MM-YYYY')}`
+      await saveSheet({
+        fileName: `doanh-so-ban-moi-thu-no-${range}-${StockName || 'tat-ca'}`,
+        title: 'Doanh số bán hàng (Bán mới + Thu nợ)',
+        table: buildPaymentSheet(items, stockName)
+      })
+    } catch (e) {
+      console.log(e)
+      Swal.fire({ icon: 'error', title: 'Không xuất được Excel' })
+    } finally {
+      setLoadingExport(false)
+    }
+  }
 
   const onPagesChange = ({ Pi, Ps }) => {
     setFilters({ ...filters, Pi, Ps })
@@ -224,7 +280,7 @@ function SalesNewDebt(props) {
           lastParams?.From || moment(filters.DateStart).format('YYYY-MM-DD')
         }
         to={lastParams?.To || moment(filters.DateEnd).format('YYYY-MM-DD')}
-        payTypes={filters.PayTypes}
+        payTypes={payTypesOf(filters.PayTypes)}
         pageStart={
           ((lastParams?.PageIndex || 1) - 1) *
           (lastParams?.PageSize || filters.Ps)
@@ -237,6 +293,15 @@ function SalesNewDebt(props) {
             onPagesChange={onPagesChange}
           />
         }
+        onOpenActual={() => setShowActual(true)}
+      />
+      <ActualSellModal
+        show={showActual}
+        onHide={() => setShowActual(false)}
+        stockId={selectedStockIds[0] || ''}
+        stockName={StockName}
+        from={moment(filters.DateStart).format('YYYY-MM-DD')}
+        to={moment(filters.DateEnd).format('YYYY-MM-DD')}
       />
     </div>
   )

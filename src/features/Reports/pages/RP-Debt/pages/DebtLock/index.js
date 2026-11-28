@@ -9,6 +9,7 @@ import FilterList from 'src/components/Filter/FilterList'
 import { PermissionHelpers } from 'src/helpers/PermissionHelpers'
 import { BrowserHelpers } from 'src/helpers/BrowserHelpers'
 import ReactTableV7 from 'src/components/Tables/ReactTableV7'
+import DebtSwitch from '../../components/DebtSwitch'
 import moment from 'moment'
 import 'moment/locale/vi'
 
@@ -250,7 +251,8 @@ function DebtLock(props) {
             {StockName}
           </span>
         </div>
-        <div className="w-85px d-flex justify-content-end">
+        <div className="d-flex justify-content-end align-items-center gap-2">
+          <DebtSwitch active="lock" />
           <button
             type="button"
             className="p-0 btn btn-primary w-40px h-35px"
@@ -261,6 +263,7 @@ function DebtLock(props) {
           <IconMenuMobile />
         </div>
       </div>
+      <DebtSwitch active="lock" mobile />
       <FilterList
         show={isFilter}
         filters={filters}

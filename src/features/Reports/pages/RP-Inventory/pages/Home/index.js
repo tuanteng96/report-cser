@@ -37,6 +37,7 @@ function Home(props) {
     ProdIDs: '', // Danh sách SP, NVL
     QtyNumber: '', // Lọc ra Qty < QtyNumber
     IsQtyEmpty: true,
+    OnStocksType: '', // '' tất cả · { value: '1' } đang kinh doanh · { value: '0' } ngừng kinh doanh
     BrandId: '',
     CategoriesId: '',
     gia_nhap_tb_khoang_tg: false, // Tính theo DateStart,DateEnd, ngược lại tất cả,

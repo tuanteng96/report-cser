@@ -1,0 +1,48 @@
+/* 2 nút Khóa nợ / Tặng cạnh bộ lọc (giống nút TOP ở Sản phẩm, dịch vụ bán ra) */
+.dbs {
+  display: flex;
+  gap: 8px;
+}
+.dbs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #1a6fea;
+  background: #e8f1ff;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.dbs-btn:hover {
+  color: #1a6fea;
+  border-color: #1a6fea;
+}
+.dbs-btn:focus-visible {
+  outline: 2px solid #1a6fea;
+  outline-offset: 2px;
+}
+.dbs-btn.on,
+.dbs-btn.on:hover {
+  color: #fff;
+  background: #1a6fea;
+  border-color: #1a6fea;
+}
+/* Màn hình nhỏ: hàng riêng dưới tiêu đề, 2 nút chia đều */
+.dbs.is-mobile {
+  margin-bottom: 15px;
+}
+.dbs.is-mobile .dbs-btn {
+  flex: 1 1 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dbs-btn {
+    transition: none;
+  }
+}

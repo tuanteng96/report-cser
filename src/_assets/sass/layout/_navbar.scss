@@ -410,3 +410,47 @@
     opacity: 0;
   }
 }
+
+// Mô tả ngắn dưới tên menu con (vd: Bán hàng > Doanh số đơn hàng mới)
+.ezs-navbar__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: #7e8299;
+  white-space: normal;
+}
+
+// Menu chính đậm hơn menu con (máy tính + điện thoại)
+.ezs-navbar > li > a {
+  font-weight: 600;
+}
+.ezs-navbar .ezs-navbar__sub ul li a {
+  font-weight: 400;
+}
+.ezs-navbars-mobile .ezs-navbar-mobile .ezs-navbars > li > a span {
+  font-weight: 600;
+}
+
+// Điện thoại: mô tả menu con xuống dòng dưới tên (không nằm cùng 1 dòng)
+.ezs-navbars-mobile .ezs-navbar-mobile .ezs-navbars .ezs-navbar__sub ul li a {
+  .menu-bullet-dot {
+    align-items: flex-start;
+    padding-top: 18px;
+  }
+  .menu-text {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 9px 0;
+    line-height: 1.35;
+  }
+  .ezs-navbar__desc {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #7e8299;
+  }
+}

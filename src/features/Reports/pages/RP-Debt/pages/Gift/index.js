@@ -9,6 +9,7 @@ import { PriceHelper } from 'src/helpers/PriceHelper'
 import { PermissionHelpers } from 'src/helpers/PermissionHelpers'
 import { BrowserHelpers } from 'src/helpers/BrowserHelpers'
 import ReactTableV7 from 'src/components/Tables/ReactTableV7'
+import DebtSwitch from '../../components/DebtSwitch'
 
 import moment from 'moment'
 import 'moment/locale/vi'
@@ -248,7 +249,8 @@ function Gift(props) {
             {StockName}
           </span>
         </div>
-        <div className="w-85px d-flex justify-content-end">
+        <div className="d-flex justify-content-end align-items-center gap-2">
+          <DebtSwitch active="gift" />
           <button
             type="button"
             className="p-0 btn btn-primary w-40px h-35px"
@@ -259,6 +261,7 @@ function Gift(props) {
           <IconMenuMobile />
         </div>
       </div>
+      <DebtSwitch active="gift" mobile />
       <FilterList
         show={isFilter}
         filters={filters}

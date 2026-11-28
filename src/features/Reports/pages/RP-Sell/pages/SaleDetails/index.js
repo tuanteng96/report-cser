@@ -17,6 +17,8 @@ import { JsonFilter } from 'src/Json/JsonFilter'
 import moment from 'moment'
 import 'moment/locale/vi'
 import PickerView from './PickerView'
+import TopSalesModal from './TopSalesModal'
+import OnStockTable from './OnStockTable'
 import clsx from 'clsx'
 import { useQuery } from '@tanstack/react-query'
 import FilterListSales from 'src/components/Filter/FilterListSales'
@@ -270,6 +272,8 @@ function SaleDetails(props) {
     CategoriesIds: ''
   })
   const [StockName, setStockName] = useState('')
+  // Popup TOP: 'qty' = TOP bán hàng, 'money' = TOP doanh số, null = đóng
+  const [topMode, setTopMode] = useState(null)
   const [loading, setLoading] = useState(false)
   const [loadingExport, setLoadingExport] = useState(false)
   const [isFilter, setIsFilter] = useState(false)
@@ -291,6 +295,10 @@ function SaleDetails(props) {
     Box: 'calc(100% - 120px)'
   })
   const [View, setView] = useState(0)
+  // Chế độ "Theo cơ sở" (ShowsType '3'): dữ liệu thô từ r27@OrderQtyByStock
+  const [onStock, setOnStock] = useState({ loading: false, data: null })
+  // Cơ sở tài khoản được xem (từ bộ lọc) -> cột của chế độ Theo cơ sở
+  const [stocksRole, setStocksRole] = useState([])
   const { width } = useWindowSize()
 
   useEffect(() => {
@@ -594,6 +602,18 @@ function SaleDetails(props) {
     }
   }
 
+  // Tham số r27@OrderQtyByStock (Theo cơ sở) — giống lúc xuất Excel
+  const onStockParams = newFilters => ({
+    ...newFilters,
+    From: moment(filters.DateStart).format('YYYY-MM-DD'),
+    To: moment(filters.DateEnd).format('YYYY-MM-DD'),
+    StockID: filters.StockID ? [filters.StockID] : [],
+    ProductIds:
+      filters.ProductIds && filters.ProductIds.length > 0
+        ? filters.ProductIds.map(item => item.value).join(',')
+        : ''
+  })
+
   const salesProductParams = {
     StockID: filters.StockID,
     ProdOrService:
@@ -648,6 +668,30 @@ function SaleDetails(props) {
   const getSalesDetail = (isLoading = true, callback) => {
     isLoading && setLoading(true)
     const newFilters = GeneralNewFilter(filters)
+
+    if (filters.ShowsType === '3') {
+      // Theo cơ sở: cùng tham số như khi xuất Excel ở chế độ này
+      setOnStock(s => ({ ...s, loading: true }))
+      reportsApi
+        .getListSalesOnStock(onStockParams(newFilters))
+        .then(({ data }) => {
+          if (data?.isRight) {
+            PermissionHelpers.ErrorAccess(data.error)
+          } else {
+            PermissionHelpers.HideErrorAccess()
+          }
+          setOnStock({ loading: false, data: data || null })
+          setLoading(false)
+          isFilter && setIsFilter(false)
+          callback && callback()
+        })
+        .catch(error => {
+          console.log(error)
+          setOnStock({ loading: false, data: null })
+          setLoading(false)
+        })
+      return
+    }
 
     if (filters.ShowsType !== '4') {
       reportsApi
@@ -743,16 +787,7 @@ function SaleDetails(props) {
       )
       if (filters.ShowsType === '2' || filters.ShowsType === '3') {
         reportsApi
-          .getListSalesOnStock({
-            ...newFilters,
-            From: moment(filters.DateStart).format('YYYY-MM-DD'),
-            To: moment(filters.DateEnd).format('YYYY-MM-DD'),
-            StockID: filters.StockID ? [filters.StockID] : [],
-            ProductIds:
-              filters.ProductIds && filters.ProductIds.length > 0
-                ? filters.ProductIds.map(item => item.value).join(',')
-                : ''
-          })
+          .getListSalesOnStock(onStockParams(newFilters))
           .then(({ data }) => {
             window?.EzsExportExcel &&
               window?.EzsExportExcel({
@@ -1248,7 +1283,25 @@ function SaleDetails(props) {
             {StockName}
           </span>
         </div>
-        <div className="w-85px d-flex justify-content-end">
+        <div className="d-flex justify-content-end align-items-center gap-2">
+          <div className="d-none d-md-flex gap-2">
+            <button
+              type="button"
+              className="ts-open"
+              aria-haspopup="dialog"
+              onClick={() => setTopMode('qty')}
+            >
+              TOP bán hàng
+            </button>
+            <button
+              type="button"
+              className="ts-open"
+              aria-haspopup="dialog"
+              onClick={() => setTopMode('money')}
+            >
+              TOP doanh số
+            </button>
+          </div>
           <button
             type="button"
             className="p-0 btn btn-primary w-40px h-35px"
@@ -1258,6 +1311,25 @@ function SaleDetails(props) {
           </button>
           <IconMenuMobile />
         </div>
+      </div>
+      {/* Màn hình nhỏ: 2 nút TOP xuống dòng riêng để không ép tiêu đề */}
+      <div className="d-flex d-md-none gap-2 mb-15px">
+        <button
+          type="button"
+          className="ts-open flex-1 justify-content-center"
+          aria-haspopup="dialog"
+          onClick={() => setTopMode('qty')}
+        >
+          TOP bán hàng
+        </button>
+        <button
+          type="button"
+          className="ts-open flex-1 justify-content-center"
+          aria-haspopup="dialog"
+          onClick={() => setTopMode('money')}
+        >
+          TOP doanh số
+        </button>
       </div>
 
       {View === 0 && (
@@ -1276,16 +1348,19 @@ function SaleDetails(props) {
           loading={loading}
           loadingExport={loadingExport}
           onExport={onExport}
+          textBasic="Theo nhóm"
+          hideAdvanced
           optionsAdd={[
             {
-              label: 'Nâng cao 2',
+              label: 'Theo cơ sở',
               value: '3'
             },
             {
-              label: 'Danh sách',
+              label: 'Theo danh sách',
               value: '4'
             }
           ]}
+          updateStocksRole={setStocksRole}
         />
       )}
       {View === 1 && (
@@ -1327,7 +1402,16 @@ function SaleDetails(props) {
             </div>
           )}
 
-          {filters.ShowsType !== '4' && (
+          {filters.ShowsType === '3' && (
+            <OnStockTable
+              data={onStock.data}
+              loading={onStock.loading}
+              selectedId={filters.StockID}
+              roleStocks={stocksRole}
+            />
+          )}
+
+          {filters.ShowsType !== '4' && filters.ShowsType !== '3' && (
             <>
               {loading && <LoadingSkeleton />}
               <div className="bg-white mb-15px">
@@ -2191,6 +2275,14 @@ function SaleDetails(props) {
           </div>
         </div>
       )}
+      <TopSalesModal
+        mode={topMode}
+        onHide={() => setTopMode(null)}
+        stockId={(View === 0 ? filters : filters2).StockID}
+        stockName={StockName}
+        dateStart={(View === 0 ? filters : filters2).DateStart}
+        dateEnd={(View === 0 ? filters : filters2).DateEnd}
+      />
     </div>
   )
 }

@@ -155,10 +155,15 @@ describe('PaymentReport', () => {
     expect(screen.getByText(/13\/10\/2026 – 13\/11\/2026/)).toBeInTheDocument()
   })
 
-  it('tiêu đề bảng có nhóm cột và chip kiểu thanh toán đang lọc', () => {
+  it('tiêu đề bảng: 2 cột tổng ngay sau Loại, không còn 5 cột chi tiết; chip kiểu thanh toán', () => {
     const { container } = renderReport()
-    expect(screen.getByText('TM / CK / QT')).toBeInTheDocument()
-    expect(screen.getByText('Ví / Thẻ tiền')).toBeInTheDocument()
+    const heads = [...container.querySelectorAll('.sp-col-head > span')].map(s => s.textContent)
+    const iType = heads.indexOf('Loại')
+    expect(heads.slice(iType + 1, iType + 3)).toEqual(['Tổng TM/CK/QT', 'Tổng ví/thẻ tiền'])
+    ;['Tiền mặt', 'Chuyển khoản', 'Quẹt thẻ', 'Ví', 'Thẻ tiền'].forEach(h =>
+      expect(heads).not.toContain(h)
+    )
+    expect(screen.queryByText('TM / CK / QT')).toBeNull()
     const chips = container.querySelector('.sp-chips')
     expect(within(chips).getByText('Mới')).toBeInTheDocument()
     expect(within(chips).getByText('Thu nợ')).toBeInTheDocument()
@@ -229,7 +234,7 @@ describe('PaymentReport', () => {
       />
     )
     expect(document.querySelector('.sp-loading')).not.toBeNull()
-    // không chọn kiểu thanh toán = hiện cả 3 chip
-    expect(document.querySelectorAll('.sp-chips .sp-pill')).toHaveLength(3)
+    // không chọn kiểu thanh toán = hiện cả 2 chip Mới / Thu nợ (khấu trừ đã gộp)
+    expect(document.querySelectorAll('.sp-chips .sp-pill')).toHaveLength(2)
   })
 })

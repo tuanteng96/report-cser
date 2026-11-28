@@ -1,0 +1,335 @@
+/* Khách hàng / Chi tiêu 2 — tiền tố cs2-. Màu theo báo cáo Bán mới / Thu nợ (sp-): xanh = bán mới, cam = thu nợ. */
+.cs2,
+.cs2-modal,
+.filter-box {
+  --cs2-text: #0f172a;
+  --cs2-muted: #5b6678;
+  --cs2-muted-2: #8a94a6;
+  --cs2-line: #e4e8ef;
+  --cs2-soft: #f6f8fb;
+  --cs2-accent: #1a6fea;
+  --cs2-new-bg: #e8f1ff;
+  --cs2-new-fg: #1a6fea;
+  --cs2-debt-bg: #fdf1dc;
+  --cs2-debt-fg: #9a6312;
+}
+
+/* ===== Dải số tổng ===== */
+.cs2-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.cs2-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 8px;
+  min-width: 0;
+}
+.cs2-stat__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs2-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.cs2-stat__value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cs2-text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs2-stat__sub {
+  font-size: 12.5px;
+  color: var(--cs2-muted-2);
+}
+.cs2-stat.is-total {
+  background: var(--cs2-accent);
+}
+.cs2-stat.is-total .cs2-stat__label,
+.cs2-stat.is-total .cs2-stat__sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+.cs2-stat.is-total .cs2-stat__value {
+  color: #fff;
+}
+@media (max-width: 991px) {
+  .cs2-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .cs2-stat__value {
+    font-size: 18px;
+  }
+}
+
+/* ===== Tên khách (mở popup) ===== */
+.cs2-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--cs2-accent);
+  cursor: pointer;
+  line-height: 1.3;
+}
+.cs2-name:hover .cs2-name__text,
+.cs2-name:focus-visible .cs2-name__text {
+  text-decoration: underline;
+}
+.cs2-name:focus-visible {
+  outline: 2px solid var(--cs2-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.cs2-name__text {
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs2-name__id {
+  font-size: 12px;
+  color: var(--cs2-muted-2);
+}
+@media (max-width: 767px) {
+  .cs2-name {
+    align-items: flex-end;
+    margin-left: auto;
+  }
+}
+
+.cs2-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--cs2-muted);
+}
+
+/* ===== Bộ lọc ===== */
+.cs2-filter-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cs2-text);
+  margin-bottom: 14px;
+}
+.cs2-filter-hint {
+  font-size: 12.5px;
+  color: var(--cs2-muted);
+  margin: -8px 0 14px;
+}
+.cs2-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs2-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--cs2-line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.cs2-mode:hover {
+  border-color: #c9d3e3;
+}
+.cs2-mode.active {
+  border-color: var(--cs2-accent);
+  background: var(--cs2-new-bg);
+}
+.cs2-mode .form-check-input {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.cs2-mode__label {
+  display: block;
+  font-weight: 600;
+  color: var(--cs2-text);
+}
+.cs2-mode__desc {
+  display: block;
+  font-size: 12.5px;
+  color: var(--cs2-muted);
+}
+
+/* ===== Popup từng lần thu ===== */
+.cs2-modal .modal-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+.cs2-modal__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cs2-modal__sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cs2-muted);
+}
+.cs2-modal__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cs2-modal__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--cs2-soft);
+}
+.cs2-modal__stats span {
+  font-size: 12.5px;
+  color: var(--cs2-muted);
+}
+.cs2-modal__stats b {
+  font-size: 17px;
+  color: var(--cs2-text);
+  font-variant-numeric: tabular-nums;
+}
+.cs2-modal__stats .is-total {
+  background: var(--cs2-new-bg);
+}
+.cs2-modal__stats .is-total b {
+  color: var(--cs2-accent);
+}
+
+.cs2-table-wrap {
+  overflow-x: auto;
+}
+.cs2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--cs2-text);
+}
+.cs2-table th {
+  position: sticky;
+  top: 0;
+  background: var(--cs2-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--cs2-muted);
+  white-space: nowrap;
+}
+.cs2-table th,
+.cs2-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cs2-line);
+  vertical-align: top;
+}
+.cs2-table td {
+  font-variant-numeric: tabular-nums;
+}
+.cs2-table .cs2-nowrap {
+  white-space: nowrap;
+}
+.cs2-table tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+  background: var(--cs2-soft);
+}
+.cs2-muted {
+  font-size: 12px;
+  color: var(--cs2-muted-2);
+}
+.cs2-prods {
+  min-width: 220px;
+  color: var(--cs2-muted);
+}
+.cs2-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cs2-badge.is-new {
+  background: var(--cs2-new-bg);
+  color: var(--cs2-new-fg);
+}
+.cs2-badge.is-debt {
+  background: var(--cs2-debt-bg);
+  color: var(--cs2-debt-fg);
+}
+
+/* Điện thoại: mỗi lần thu là 1 thẻ */
+@media (max-width: 767px) {
+  .cs2-modal__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cs2-modal__stats .is-total {
+    grid-column: 1 / -1;
+  }
+  .cs2-table thead {
+    display: none;
+  }
+  .cs2-table,
+  .cs2-table tbody,
+  .cs2-table tr,
+  .cs2-table td {
+    display: block;
+    width: 100%;
+  }
+  .cs2-table tbody tr {
+    border: 1px solid var(--cs2-line);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    padding: 4px 0;
+  }
+  .cs2-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 0;
+    padding: 6px 12px;
+    text-align: right;
+  }
+  .cs2-table tbody td::before {
+    content: attr(data-label);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--cs2-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .cs2-table tbody td.text-end {
+    text-align: right !important;
+  }
+  .cs2-prods {
+    min-width: 0;
+  }
+  .cs2-table tfoot,
+  .cs2-table tfoot tr,
+  .cs2-table tfoot td {
+    display: block;
+  }
+  .cs2-table tfoot td:empty {
+    display: none;
+  }
+  .cs2-table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+  }
+}

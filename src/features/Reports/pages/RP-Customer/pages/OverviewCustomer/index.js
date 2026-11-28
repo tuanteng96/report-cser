@@ -514,7 +514,7 @@ function OverviewCustomer() {
       <div className="subheader d-flex justify-content-between align-items-center">
         <div className="flex-1">
           <span className="text-uppercase font-size-xl fw-600">
-            Khách hàng tổng quan
+            Danh sách khách hàng
           </span>
           <span className="ps-0 ps-lg-3 text-muted d-block d-lg-inline-block">
             {StockName}

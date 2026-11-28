@@ -13,6 +13,37 @@ const reportsApi = {
       JSON.stringify(data)
     )
   },
+  // Khách hàng / Tổng quan khách hàng: các file dQuery KH_TQ_* (sql/khach-hang-tong-quan)
+  // data: { StockIDs: 'id,id', From: 'YYYY-MM-DD', To } (+ Key, Sub, Q, PageIndex, PageSize cho KH_TQ_DanhSach)
+  // name = đường dẫn sau /khach-hang/ (tong-quan-2, xu-huong, chan-dung, giu-chan, hanh-vi, so-sanh, rfm, app, danh-sach-2)
+  // Tài chính & Lợi nhuận / Tổng quan tài chính: /tai-chinh/{loi-nhuan-san-pham,...}
+  getFinanceOverview: (name, data) => {
+    return http.post(`${SubApi}/tai-chinh/${name}`, JSON.stringify(data))
+  },
+  // Nhân viên / Tổng quan nhân viên: /nhan-vien/{tong-quan-1, hieu-suat, cham-cong, quy-luong, ct-*} (sql/nhan-vien)
+  // data: { StockIDs, From: 'YYYY-MM-DD', To } (+ UserID cho ct-*)
+  getStaffOverview: (name, data) => {
+    return http.post(`${SubApi}/nhan-vien/${name}`, JSON.stringify(data))
+  },
+  // Đặt lịch & Dịch vụ / Tổng quan dịch vụ và đặt lịch (sql/dich-vu-tong-quan):
+  //   tq-ds-luot (DV_DsLuot.sql)     { StockIDs, From, To, PrevFrom, PrevTo, ServiceID, GroupID } — buổi dịch vụ cho các tab
+  //   tq-nhan-vien-khach (DV_NhanVienKhach.sql) { StockIDs, From, To, PrevFrom, PrevTo, ServiceID, GroupID } — phân tích đặt lịch
+  //   tq-danh-muc (DV_DanhMuc.sql) { StockIDs } — nhóm / dịch vụ cho bộ lọc
+  getServiceOverview: (name, data) => {
+    return http.post(`${SubApi}/dich-vu/${name}`, JSON.stringify(data))
+  },
+  // Kho & Hàng tồn / Tổng quan kho (sql/kho-tong-quan/KHO_TQ_*.sql): tq-danh-muc, tq-ton-kho, tq-xu-huong,
+  //   tq-chung-tu, tq-chung-tu-ct, tq-tieu-hao, tq-du-bao
+  getInventoryOverview: (name, data) => {
+    return http.post(`${SubApi}/ton-kho/${name}`, JSON.stringify(data))
+  },
+  // Khách hàng / Chi tiêu 2 (dQuery sql/khach-hang-chi-tieu-2/KH_TQ_ChiTieu.sql) — xem CustomerSpend2/query.js
+  getCustomerSpend2: data => {
+    return http.post(`${SubApi}/khach-hang/chi-tieu-2`, JSON.stringify(data))
+  },
+  getCustomerOverview: (name, data) => {
+    return http.post(`${SubApi}/khach-hang/${name}`, JSON.stringify(data))
+  },
   // Tổng quan ngày theo nhóm (giống trang act20=daily). type: khach-hang | ban-hang | dich-vu | thu-chi | nhan-vien
   // data: { Type, StockID: [ids], DateStart: 'DD/MM/YYYY', DateEnd: 'DD/MM/YYYY' }
   getDailyGroups: (type, data) => {
@@ -269,6 +300,10 @@ const reportsApi = {
   },
   getListStaffPayroll: data => {
     return http.post(`${SubApi}/nhan-vien/bang-luong`, JSON.stringify(data))
+  },
+  // Bảng lương mới: API viết lại, kết quả cùng cấu trúc với bảng lương cũ
+  getListStaffPayrollNew: data => {
+    return http.post(`${SubApi}/nhan-vien/bang-luong-moi`, JSON.stringify(data))
   },
   getListInventory: data => {
     return http.post(`${SubApi}/ton-kho/danh-sach`, JSON.stringify(data))

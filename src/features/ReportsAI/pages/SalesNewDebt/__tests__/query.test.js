@@ -1,8 +1,20 @@
 import {
   buildSalesPaymentParams,
   parseSalesPayment,
-  resolveStockIDs
+  resolveStockIDs,
+  payTypesOf
 } from '../query'
+
+describe('payTypesOf', () => {
+  it('chỉ gửi Mới / Nợ (khấu trừ đã gộp trong SQL)', () => {
+    expect(payTypesOf(['MOI', 'NO'])).toEqual(['MOI', 'NO'])
+    expect(payTypesOf(['NO', 'KHAU_TRU'])).toEqual(['NO'])
+  })
+  it('không chọn = tất cả loại (gửi rỗng)', () => {
+    expect(payTypesOf([])).toEqual([])
+    expect(payTypesOf(undefined)).toEqual([])
+  })
+})
 
 const base = {
   StockIDs: [],
@@ -91,6 +103,21 @@ describe('parseSalesPayment', () => {
     expect(r.pageCount).toBe(3)
     expect(r.items).toHaveLength(2)
     expect(r.summary.Moi_TienMat).toBe(100)
+  })
+
+  it('suy ra PayCode từ cột PayType dạng chữ', () => {
+    const r = parseSalesPayment({
+      data: [
+        [{ TotalRows: 4 }],
+        [
+          { PayType: 'Thanh toán mới' },
+          { PayType: 'Thanh toán nợ' },
+          { PayType: 'Khấu trừ' },
+          { PayCode: 'NO', PayType: 'Thanh toán nợ' }
+        ]
+      ]
+    })
+    expect(r.items.map(x => x.PayCode)).toEqual(['MOI', 'NO', 'KHAU_TRU', 'NO'])
   })
 
   it('phản hồi rỗng (như khi không có dữ liệu)', () => {

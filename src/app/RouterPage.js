@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react'
+import { useSelector } from 'react-redux'
 import { Route, Routes, Navigate } from 'react-router-dom'
 import TopBarProgress from 'react-topbar-progress-indicator'
 
@@ -150,6 +151,24 @@ const DaysByCustomer = lazy(() =>
 const DaysStockOverview = lazy(() =>
   import('src/features/ReportsAI/pages/DaysStockOverview')
 )
+const FinanceProfit = lazy(() =>
+  import('src/features/ReportsAI/pages/FinanceProfit')
+)
+const CustomerSpend2 = lazy(() =>
+  import('src/features/ReportsAI/pages/CustomerSpend2')
+)
+const CustomerOverview = lazy(() =>
+  import('src/features/ReportsAI/pages/CustomerOverview')
+)
+const StaffOverview = lazy(() =>
+  import('src/features/ReportsAI/pages/StaffOverview')
+)
+const ServiceOverview = lazy(() =>
+  import('src/features/ReportsAI/pages/ServiceOverview')
+)
+const InventoryOverview = lazy(() =>
+  import('src/features/ReportsAI/pages/InventoryOverview')
+)
 const DaysOverview = lazy(() =>
   import('src/features/Reports/pages/RP-Day/pages/DaysOverview')
 )
@@ -215,6 +234,17 @@ const SuspensedView = ({ children }) => {
 }
 
 function RouterPage(props) {
+  // Khách dùng bảng lương riêng (bang-luong-2 / -3 / -4): ẩn Tổng quan nhân viên
+  const customPayroll = useSelector(({ auth }) => {
+    const a = auth?.GlobalConfig?.Admin
+    return Boolean(
+      a?.Nola_chinhsachluongchitiet ||
+        a?.chinhsachluongchitiet ||
+        a?.queen_chinhsachluongchitiet
+    )
+  })
+  const staffHome = customPayroll ? 'luong-ca-dich-vu' : 'tong-quan-nhan-vien'
+
   return (
     <Routes>
       <Route
@@ -248,10 +278,13 @@ function RouterPage(props) {
           </SuspensedView>
         }
       >
-        <Route index element={<Navigate to="tong-quan" replace />} />
+        {/* mặc định vào Tổng quan khách hàng (mới); "tong-quan" cũ nay là Danh sách khách hàng */}
+        <Route index element={<Navigate to="tong-quan-khach-hang" replace />} />
+        <Route path="tong-quan-khach-hang" element={<CustomerOverview />} />
         <Route path="tong-quan" element={<OverviewCustomer />} />
         <Route path="tong-hop" element={<GeneralCustomer />} />
         <Route path="chi-tieu" element={<ExpenseCustomer />} />
+        <Route path="chi-tieu-2" element={<CustomerSpend2 />} />
         <Route path="su-dung-dich-vu" element={<UseServiceCustomer />} />
         <Route path="du-kien" element={<ExpectedCustomer />} />
         <Route path="tan-suat-su-dung" element={<FrequencyUseCustomer />} />
@@ -267,7 +300,8 @@ function RouterPage(props) {
           </SuspensedView>
         }
       >
-        <Route index element={<Navigate to="tong-quan" replace />} />
+        <Route index element={<Navigate to="tong-quan-dich-vu" replace />} />
+        <Route path="tong-quan-dich-vu" element={<ServiceOverview />} />
         <Route path="tong-quan" element={<OverviewService />} />
         <Route path="dich-vu-chua-upload-anh" element={<ServiceNoImage />} />
         <Route path="bao-cao-nghiep-vu" element={<OddCardService />} />
@@ -311,7 +345,8 @@ function RouterPage(props) {
           </SuspensedView>
         }
       >
-        <Route index element={<Navigate to="tong-quan" replace />} />
+        <Route index element={<Navigate to="tai-chinh-loi-nhuan" replace />} />
+        <Route path="tai-chinh-loi-nhuan" element={<FinanceProfit />} />
         <Route path="tong-quan" element={<ReExs />} />
         <Route path="cac-phuong-thuc-thanh-toan" element={<BanksOrders />} />
       </Route>
@@ -340,7 +375,18 @@ function RouterPage(props) {
           </SuspensedView>
         }
       >
-        <Route index element={<Navigate to="luong-ca-dich-vu" replace />} />
+        {/* mặc định vào Tổng quan nhân viên (mới) */}
+        <Route index element={<Navigate to={staffHome} replace />} />
+        <Route
+          path="tong-quan-nhan-vien"
+          element={
+            customPayroll ? (
+              <Navigate to="../luong-ca-dich-vu" replace />
+            ) : (
+              <StaffOverview />
+            )
+          }
+        />
         <Route path="luong-ca-dich-vu" element={<SalaryServices />} />
         <Route path="hoa-hong" element={<RoseStaff />} />
         <Route path="doanh-so" element={<SalesStaff />} />
@@ -359,7 +405,8 @@ function RouterPage(props) {
           </SuspensedView>
         }
       >
-        <Route index element={<Navigate to="danh-sach" replace />} />
+        <Route index element={<Navigate to="tong-quan-kho" replace />} />
+        <Route path="tong-quan-kho" element={<InventoryOverview />} />
         <Route path="danh-sach" element={<InventoryHome />} />
         <Route path="tieu-hao" element={<InventoryAttrition />} />
         <Route path="du-kien-nvl" element={<WarningMaterials />} />

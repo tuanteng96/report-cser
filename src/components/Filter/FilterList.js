@@ -103,6 +103,8 @@ function FilterList({
   isAllStock = true,
   optionsAdd = [],
   optionsAfterBasic = [],
+  textBasic, // đổi nhãn "Cơ bản" (ShowsType 1)
+  hideAdvanced = false, // ẩn "Nâng cao" (ShowsType 2)
   updateStocksRole,
   limitDateType = 'THEO_NGAY',
   noMaximum = false,
@@ -464,27 +466,35 @@ function FilterList({
                         classNamePrefix="select"
                         options={[
                           {
-                            label: 'Cơ bản',
+                            label: textBasic || 'Cơ bản',
                             value: '1'
                           },
                           ...optionsAfterBasic,
-                          {
-                            label: textAdvanced || 'Nâng cao',
-                            value: '2'
-                          },
+                          ...(hideAdvanced
+                            ? []
+                            : [
+                                {
+                                  label: textAdvanced || 'Nâng cao',
+                                  value: '2'
+                                }
+                              ]),
                           ...optionsAdd
                         ]}
                         className="select-control"
                         value={[
                           {
-                            label: 'Cơ bản',
+                            label: textBasic || 'Cơ bản',
                             value: '1'
                           },
                           ...optionsAfterBasic,
-                          {
-                            label: textAdvanced || 'Nâng cao',
-                            value: '2'
-                          },
+                          ...(hideAdvanced
+                            ? []
+                            : [
+                                {
+                                  label: textAdvanced || 'Nâng cao',
+                                  value: '2'
+                                }
+                              ]),
                           ...optionsAdd
                         ].filter(
                           item =>
@@ -1647,6 +1657,28 @@ function FilterList({
                         </>
                       )}
 
+                      {'OnStocksType' in values && (
+                        <div className="form-group mb-20px">
+                          <label>Trạng thái kinh doanh</label>
+                          <Select
+                            menuPosition="fixed"
+                            menuPlacement="top"
+                            isClearable={true}
+                            name="OnStocksType"
+                            placeholder="Tất cả"
+                            classNamePrefix="select"
+                            options={[
+                              { value: '1', label: 'Đang kinh doanh' },
+                              { value: '0', label: 'Ngừng kinh doanh' }
+                            ]}
+                            className="select-control"
+                            value={values.OnStocksType}
+                            onChange={otp => {
+                              setFieldValue('OnStocksType', otp)
+                            }}
+                          />
+                        </div>
+                      )}
                       {'IsQtyEmpty' in values && (
                         <div>
                           <label className="checkbox d-flex">

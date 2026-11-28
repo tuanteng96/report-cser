@@ -1,0 +1,38 @@
+/* Link sang 2 báo cáo phụ trong trang Dịch vụ thực hiện */
+.svl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.svl-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 35px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #1a6fea;
+  background: #e8f1ff;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.svl-link:hover {
+  color: #1a6fea;
+  border-color: #1a6fea;
+}
+.svl-link:focus-visible {
+  outline: 2px solid #1a6fea;
+  outline-offset: 2px;
+}
+/* Màn hẹp: 1 dòng riêng dưới tiêu đề, mỗi link nửa màn hình */
+.svl.svl-row {
+  margin-bottom: 15px;
+}
+.svl.svl-row .svl-link {
+  flex: 1;
+}

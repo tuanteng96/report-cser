@@ -140,6 +140,11 @@ export const BrowserHelpers = {
     if ('BrandId' in filters) {
       params.BrandId = filters.BrandId ? filters.BrandId.value : ''
     }
+    if ('OnStocksType' in filters) {
+      params.OnStocksType = filters.OnStocksType
+        ? filters.OnStocksType.value
+        : ''
+    }
     if ('ProductId' in filters) {
       params.ProductId = filters.ProductId ? filters.ProductId.value : ''
     }

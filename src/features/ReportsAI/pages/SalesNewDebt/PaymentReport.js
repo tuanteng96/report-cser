@@ -17,7 +17,8 @@ import {
   rowKey
 } from './format'
 
-const ALL_TYPES = ['MOI', 'NO', 'KHAU_TRU']
+// Khấu trừ đã gộp vào dòng Mới / Thu nợ (SQL) — không còn chip riêng
+const ALL_TYPES = ['MOI', 'NO']
 const n = v => Number(v || 0)
 
 /* ================= Tổng cộng toàn kỳ ================= */
@@ -40,7 +41,7 @@ function Bars({ list, total, color }) {
   ))
 }
 
-export function PaymentTotals({ summary }) {
+export function PaymentTotals({ summary, onOpenActual }) {
   const t = summary || {}
   const moi = n(t.Moi_TienMat) + n(t.Moi_ChuyenKhoan) + n(t.Moi_QuetThe)
   const no = n(t.No_TienMat) + n(t.No_ChuyenKhoan) + n(t.No_QuetThe)
@@ -57,6 +58,37 @@ export function PaymentTotals({ summary }) {
           <span className="sp-k">Thu nợ</span>
           <span className="sp-v">{money(no)}</span>
         </div>
+        {onOpenActual && (
+          <button
+            type="button"
+            className="sp-as-btn"
+            aria-haspopup="dialog"
+            onClick={onOpenActual}
+          >
+            <span className="sp-as-btn-text">
+              <span className="sp-as-btn-main">
+                Phân bổ doanh số bán mới - Thu nợ
+              </span>
+              <span className="sp-as-btn-sub">
+                Theo sản phẩm - Dịch vụ - Thẻ tiền
+              </span>
+            </span>
+            <svg
+              className="sp-as-btn-ic"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        )}
       </div>
       <div className="sp-card">
         <div className="sp-card-top">
@@ -216,6 +248,28 @@ const COLUMNS = [
     )
   },
   {
+    id: 'sumcash',
+    label: 'Tổng TM/CK/QT',
+    w: 'minmax(120px,1fr)',
+    r: 1,
+    render: r => (
+      <span className="sp-r sp-num" style={{ fontWeight: 600 }}>
+        {money(sumCash(r))}
+      </span>
+    )
+  },
+  {
+    id: 'summm',
+    label: 'Tổng ví/thẻ tiền',
+    w: 'minmax(120px,1fr)',
+    r: 1,
+    render: r => (
+      <span className="sp-r sp-num" style={{ fontWeight: 600 }}>
+        {money(sumMoneyCard(r))}
+      </span>
+    )
+  },
+  {
     id: 'items',
     label: 'Chi tiết đơn',
     w: '280px',
@@ -261,77 +315,15 @@ const COLUMNS = [
     )
   },
   {
-    id: 'tm',
-    label: 'Tiền mặt',
-    w: 'minmax(110px,1fr)',
-    r: 1,
-    group: 'cash',
-    render: r => <NumCell v={r.TienMat} />
-  },
-  {
-    id: 'ck',
-    label: 'Chuyển khoản',
-    w: 'minmax(110px,1fr)',
-    r: 1,
-    group: 'cash',
-    render: r => <NumCell v={r.ChuyenKhoan} />
-  },
-  {
-    id: 'qt',
-    label: 'Quẹt thẻ',
-    w: 'minmax(110px,1fr)',
-    r: 1,
-    group: 'cash',
-    render: r => <NumCell v={r.QuetThe} />
-  },
-  {
-    id: 'vi',
-    label: 'Ví',
-    w: 'minmax(110px,1fr)',
-    r: 1,
-    group: 'mm',
-    render: r => <NumCell v={r.Vi} />
-  },
-  {
-    id: 'tt',
-    label: 'Thẻ tiền',
-    w: 'minmax(110px,1fr)',
-    r: 1,
-    group: 'mm',
-    render: r => <NumCell v={r.TheTien} />
-  },
-  {
     id: 'kt',
     label: 'Khấu trừ',
     w: 'minmax(120px,1fr)',
-    r: 1,
+    // căn trái (tiêu đề + số + nhãn loại khấu trừ)
     render: (r, c) => (
-      <div className="sp-stack" style={{ alignItems: 'flex-end' }}>
+      <div className="sp-stack" style={{ alignItems: 'flex-start' }}>
         <span className="sp-num">{cell(c.kt.value)}</span>
         <span className="sp-kt-label">{c.kt.label}</span>
       </div>
-    )
-  },
-  {
-    id: 'sumcash',
-    label: 'Tổng TM/CK/QT',
-    w: 'minmax(120px,1fr)',
-    r: 1,
-    render: r => (
-      <span className="sp-r sp-num" style={{ fontWeight: 600 }}>
-        {money(sumCash(r))}
-      </span>
-    )
-  },
-  {
-    id: 'summm',
-    label: 'Tổng ví/thẻ tiền',
-    w: 'minmax(120px,1fr)',
-    r: 1,
-    render: r => (
-      <span className="sp-r sp-num" style={{ fontWeight: 600 }}>
-        {money(sumMoneyCard(r))}
-      </span>
     )
   },
   {
@@ -374,6 +366,8 @@ const COLUMNS = [
 ]
 const GROUP_LABEL = { cash: 'TM / CK / QT', mm: 'Ví / Thẻ tiền' }
 const GRID_COLS = COLUMNS.map(c => c.w).join(' ')
+// Hàng tiêu đề nhóm chỉ cần khi còn cột có group (TM/CK/QT, Ví/Thẻ tiền đã chuyển vào popup)
+const HAS_GROUPS = COLUMNS.some(c => c.group)
 
 function GroupHead() {
   const cells = []
@@ -405,7 +399,7 @@ export function PaymentTable({ rows, onOpen }) {
     <div className="sp-scroll">
       <div className="sp-table" style={{ '--sp-cols': GRID_COLS }}>
         <div className="sp-thead">
-          <GroupHead />
+          {HAS_GROUPS && <GroupHead />}
           <div className="sp-grid sp-col-head">
             {COLUMNS.map(c => (
               <span key={c.id} className={c.r ? 'sp-r' : ''}>
@@ -442,8 +436,8 @@ export function PaymentTable({ rows, onOpen }) {
 }
 
 /* ================= Popup chi tiết đơn ================= */
-const Field = ({ k, v, full }) => (
-  <div className={`sp-stack ${full ? 'sp-full' : ''}`}>
+const Field = ({ k, v, full, total }) => (
+  <div className={`sp-stack ${full ? 'sp-full' : ''} ${total ? 'sp-total' : ''}`}>
     <span className="sp-k">{k}</span>
     <span className="sp-v">{v}</span>
   </div>
@@ -481,6 +475,20 @@ export function PaymentDetailModal({ row, onHide }) {
                   v={normPhone(row.SenderPhone) || '–'}
                 />
                 <Field k="ID khách hàng" v={row.SenderID || '–'} />
+              </div>
+            </section>
+            <section className="sp-dlg-sec">
+              <h4>Thanh toán {vnDate(row.PayDay)}</h4>
+              {/* 2 hàng: tiền thật (TM/CK/QT) | ví & thẻ tiền — cột cuối là tổng */}
+              <div className="sp-dlg-grid sp-dlg-pay">
+                <Field k="Tiền mặt" v={money(row.TienMat)} />
+                <Field k="Chuyển khoản" v={money(row.ChuyenKhoan)} />
+                <Field k="Quẹt thẻ" v={money(row.QuetThe)} />
+                <Field k="Tổng TM/CK/QT" v={money(sumCash(row))} total />
+                <Field k="Ví" v={money(row.Vi)} />
+                <Field k="Thẻ tiền" v={money(row.TheTien)} />
+                <span aria-hidden="true" />
+                <Field k="Tổng ví/thẻ tiền" v={money(sumMoneyCard(row))} total />
               </div>
             </section>
             <section className="sp-dlg-sec sp-dlg-lg">
@@ -555,7 +563,10 @@ export default function PaymentReport({
   payTypes,
   pageStart,
   total,
-  pagination
+  pagination,
+  onOpenActual,
+  onExport,
+  exporting
 }) {
   const [detail, setDetail] = useState(null)
   const types = payTypes && payTypes.length ? payTypes : ALL_TYPES
@@ -571,7 +582,7 @@ export default function PaymentReport({
             {vnDate(from)} – {vnDate(to)} · không đổi khi chuyển trang
           </span>
         </div>
-        <PaymentTotals summary={summary} />
+        <PaymentTotals summary={summary} onOpenActual={onOpenActual} />
       </section>
 
       <section className="sp-list" aria-labelledby="sp-h-ds">
@@ -579,12 +590,44 @@ export default function PaymentReport({
           <h2 className="sp-h2" id="sp-h-ds">
             Danh sách thanh toán
           </h2>
-          <div className="sp-chips" aria-label="Kiểu thanh toán đang lọc">
-            {types.map(c => (
-              <span key={c} className={`sp-pill ${c}`}>
-                {TYPE_LABEL[c]}
-              </span>
-            ))}
+          <div className="sp-list-tools">
+            <div className="sp-chips" aria-label="Kiểu thanh toán đang lọc">
+              {types.map(c => (
+                <span key={c} className={`sp-pill ${c}`}>
+                  {TYPE_LABEL[c]}
+                </span>
+              ))}
+            </div>
+            {onExport && (
+              <button
+                type="button"
+                className="sp-export"
+                onClick={onExport}
+                disabled={exporting || loading || !total}
+                aria-busy={exporting}
+              >
+                {exporting ? (
+                  <span className="sp-export-spin" aria-hidden="true" />
+                ) : (
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="M7 10l5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                )}
+                {exporting ? 'Đang xuất…' : 'Xuất Excel'}
+              </button>
+            )}
           </div>
         </div>
         <div aria-busy={loading}>

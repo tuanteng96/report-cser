@@ -19,6 +19,8 @@ import ModalViewMobile from './ModalViewMobile'
 import { PriceHelper } from 'src/helpers/PriceHelper'
 import { OverlayTrigger, Popover, Tooltip } from 'react-bootstrap'
 import FilterListAdvancedSv from 'src/components/Filter/FilterListAdvancedSv'
+import ServiceSummary from './ServiceSummary'
+import { mapSummary } from './summaryData'
 
 import moment from 'moment'
 import 'moment/locale/vi'
@@ -139,11 +141,12 @@ function OverviewService(props) {
     } else {
       setHeightElm(350)
     }
-  }, [elementRef, width])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elementRef, width, filters.ShowsX, loading])
 
   useEffect(() => {
     setHeightWrap(elementWrap?.current?.clientHeight || 0)
-  }, [elementWrap, width, loading])
+  }, [elementWrap, width, loading, filters.ShowsX])
 
   useEffect(() => {
     const index = Stocks.findIndex(
@@ -157,10 +160,16 @@ function OverviewService(props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters])
 
+  // Không gọi /dich-vu/tong-quan và ẩn khối tổng quan cũ ở mọi chế độ (Nhanh, Tiêu chuẩn).
+  // Khối mới: <ServiceSummary /> (đang dùng dữ liệu mẫu, chờ API).
+  const isStandard = true
+  // Dữ liệu khối tổng quan từ API (result.Summary); null = API chưa trả -> dùng dữ liệu mẫu
+  const [summary, setSummary] = useState(null)
+
   useEffect(() => {
     getOverviewService()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.DateStart, filters.DateEnd, filters.StockID])
+  }, [filters.DateStart, filters.DateEnd, filters.StockID, isStandard])
 
   useEffect(() => {
     getListServices()
@@ -168,6 +177,11 @@ function OverviewService(props) {
   }, [filters])
 
   const getOverviewService = (isLoading = true, callback) => {
+    if (isStandard) {
+      setLoading(false)
+      callback && callback()
+      return
+    }
     isLoading && setLoading(true)
     const newFilters = {
       StockID: filters.StockID,
@@ -364,6 +378,8 @@ function OverviewService(props) {
               PCount: data?.result?.PCount || 0
             }
             setListData(Items)
+            // Khối tổng quan (chế độ Nhanh): API trả result.Summary, không theo phân trang
+            setSummary(mapSummary(data.result?.Summary))
             setTotal({
               Totalbuoicuoi,
               Totalbuoidau,
@@ -1058,7 +1074,7 @@ function OverviewService(props) {
       <div className="subheader d-flex justify-content-between align-items-center">
         <div className="flex-1">
           <span className="text-uppercase font-size-xl fw-600">
-            Báo cáo dịch vụ
+            Dịch vụ thực hiện
           </span>
           <span className="ps-0 ps-lg-3 text-muted d-block d-lg-inline-block">
             {StockName}
@@ -1092,21 +1108,24 @@ function OverviewService(props) {
           {
             label: 'Tiêu Chuẩn',
             value: '0'
-          },
-          {
-            label: 'Nhân viên',
-            value: '1'
-          },
-          {
-            label: 'Theo khung giờ',
-            value: '3'
-          },
-          {
-            label: 'Theo dịch vụ',
-            value: '5'
           }
+          // Tạm ẩn (code vẫn giữ): Nhân viên '1', Theo khung giờ '3', Theo dịch vụ '5'
         ]}
       />
+      {/* Khối tổng quan mới — chỉ chế độ Nhanh (giao diện tĩnh, dữ liệu mẫu — chờ API) */}
+      {filters.ShowsX === '2' && (
+        <ServiceSummary
+          data={summary}
+          loading={loadingTable}
+          exportInfo={{
+            stockName: StockName,
+            from: moment(filters.DateStart).format('DD/MM/YYYY'),
+            to: moment(filters.DateEnd).format('DD/MM/YYYY')
+          }}
+        />
+      )}
+      {/* Khối tổng quan cũ — không dùng nữa */}
+      {!isStandard && (
       <div className="row">
         <div className="col-lg-4">
           {loading && <LoadingSkeleton />}
@@ -1222,7 +1241,8 @@ function OverviewService(props) {
           </div>
         </div>
       </div>
-      <div className="bg-white rounded mt-25px">
+      )}
+      <div className={`bg-white rounded ${isStandard ? '' : 'mt-25px'}`}>
         <div className="border-gray-200 px-20px py-15px border-bottom d-flex align-items-center justify-content-between">
           <div className="fw-500 font-size-lg">Danh sách dịch vụ</div>
           {filters.ShowsX === '5' && (

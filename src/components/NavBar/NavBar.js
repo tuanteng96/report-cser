@@ -56,87 +56,24 @@ function NavBar(props) {
       ]
     },
     {
-      Title: 'Khách hàng',
-      TitleKey: 'KHACH_HANG',
-      IconClass: 'fa-regular fa-chart-user icon',
-      Href: hasRouter() + '/khach-hang',
-      Children: [
-        {
-          Title: 'Tổng quan khách hàng',
-          Href: hasRouter() + '/khach-hang/tong-quan'
-        },
-        {
-          Title: 'Tổng hợp khách hàng',
-          Href: hasRouter() + '/khach-hang/tong-hop'
-        },
-        {
-          Title: 'Chi tiêu',
-          Href: hasRouter() + '/khach-hang/chi-tieu'
-        },
-        {
-          Title: 'Sử dụng dịch vụ',
-          Href: hasRouter() + '/khach-hang/su-dung-dich-vu'
-        },
-        {
-          Title: 'Dự kiến',
-          Href: hasRouter() + '/khach-hang/du-kien'
-        },
-        {
-          Title: 'Tần suất sử dụng',
-          Href: hasRouter() + '/khach-hang/tan-suat-su-dung'
-        },
-        {
-          Title: 'Chuyển đổi',
-          Href: hasRouter() + '/khach-hang/chuyen-doi'
-        }
-      ]
-    },
-    {
-      Title: 'Dịch vụ',
-      TitleKey: 'DICH_VU',
-      IconClass: 'fa-regular fa-chart-waterfall icon',
-      Href: hasRouter() + '/dich-vu',
-      Children: [
-        {
-          Title: 'Tổng quan - Doanh số',
-          Href: hasRouter() + '/dich-vu/tong-quan'
-        },
-        {
-          Title: 'Báo cáo nghiệp vụ',
-          Href: hasRouter() + '/dich-vu/bao-cao-nghiep-vu'
-        },
-        {
-          Title: 'Tồn dịch vụ',
-          Href: hasRouter() + '/dich-vu/ton-dich-vu'
-        },
-        {
-          Title: 'Báo cáo đặt lịch',
-          Href: hasRouter() + '/dich-vu/bao-cao-dat-lich'
-        },
-        {
-          Title: 'Dịch vụ làm khác điểm',
-          Href: hasRouter() + '/dich-vu/dv-diem-sd-diem-khac'
-        },
-        {
-          Title: 'Dịch vụ chưa upload ảnh',
-          Href: hasRouter() + '/dich-vu/dich-vu-chua-upload-anh'
-        }
-      ]
-    },
-    {
       Title: 'Bán hàng',
       TitleKey: 'BAN_HANG',
       IconClass: 'fa-regular fa-cart-circle-check icon',
       Href: hasRouter() + '/ban-hang',
       Children: [
         {
-          Title: 'Doanh số',
+          Title: 'Doanh số (Bán mới + Thu nợ)',
+          Href: hasRouter() + '/ban-hang/ban-moi-thanh-toan-no'
+        },
+        {
+          Title: 'Doanh số đơn hàng mới',
+          Desc: 'Tiền thu từ các đơn hàng tạo trong kỳ, không bao gồm thu nợ đơn cũ.',
           Href: hasRouter() + '/ban-hang/doanh-so'
         },
         {
-          Title: 'Bán hàng (Bán mới, Thanh toán nợ)',
-          Href: hasRouter() + '/ban-hang/ban-moi-thanh-toan-no',
-          hidden: true // tạm ẩn — xoá dòng này để hiện lại
+          Title: 'Doanh số thu nợ',
+          Desc: 'Tiền thu trong kỳ từ các đơn hàng được tạo trước kỳ báo cáo.',
+          Href: hasRouter() + '/ban-hang/thanh-toan-tra-no'
         },
         {
           Title: 'Doanh số cơ sở',
@@ -167,12 +104,9 @@ function NavBar(props) {
           Href: hasRouter() + '/ban-hang/tra-hang'
         },
         {
-          Title: 'Thanh toán trả nợ',
-          Href: hasRouter() + '/ban-hang/thanh-toan-tra-no'
-        },
-        {
           Title: 'Top bán hàng, doanh số',
-          Href: hasRouter() + '/ban-hang/top-ban-hang-doanh-so'
+          Href: hasRouter() + '/ban-hang/top-ban-hang-doanh-so',
+          hidden: true // đã bỏ — xem bằng nút "TOP bán hàng" / "TOP doanh số" trong Sản phẩm, dịch vụ bán ra
         },
         {
           Title: 'Doanh số giảm trừ ( kết thúc thẻ, xóa buổi )',
@@ -188,43 +122,136 @@ function NavBar(props) {
         },
         {
           Title: 'Doanh số thực thu',
-          Href: hasRouter() + '/ban-hang/doanh-so-thuc-thu'
+          Href: hasRouter() + '/ban-hang/doanh-so-thuc-thu',
+          hidden: true // đã bỏ — xem bằng nút "Doanh số thực thu" trong Doanh số (Bán mới + Thu nợ)
         }
       ]
     },
     {
-      Title: 'Thu chi & Sổ quỹ',
+      Title: 'Đặt lịch & Dịch vụ',
+      TitleKey: 'DICH_VU',
+      IconClass: 'fa-regular fa-chart-waterfall icon',
+      Href: hasRouter() + '/dich-vu/tong-quan-dich-vu',
+      Children: [
+        {
+          Title: 'Tổng quan dịch vụ và đặt lịch',
+          Desc: 'Phân tích dịch vụ và lịch hẹn: doanh thu, kênh đặt lịch, hủy / không đến, khung giờ, phụ phí, liên chi nhánh.',
+          Href: hasRouter() + '/dich-vu/tong-quan-dich-vu'
+        },
+        {
+          Title: 'Dịch vụ thực hiện',
+          Desc: 'Danh sách thực hiện dịch vụ và tổng doanh số các buổi dịch vụ đã thực hiện.',
+          Href: hasRouter() + '/dich-vu/tong-quan'
+        },
+        {
+          Title: 'Tồn dịch vụ',
+          Desc: 'Thẻ liệu trình của khách, thẻ bảo hành, thẻ còn buổi nhưng hết hạn.',
+          Href: hasRouter() + '/dich-vu/ton-dich-vu'
+        },
+        {
+          Title: 'Báo cáo đặt lịch',
+          Href: hasRouter() + '/dich-vu/bao-cao-dat-lich'
+        },
+        {
+          Title: 'Lịch sử nghiệp vụ',
+          Desc: 'Chuyển nhượng, tặng, xóa buổi của thẻ liệu trình, thẻ tiền.',
+          Href: hasRouter() + '/dich-vu/bao-cao-nghiep-vu'
+        },
+        // Đã bỏ khỏi menu — mở bằng link trong trang "Dịch vụ thực hiện"
+        {
+          Title: 'Dịch vụ làm khác điểm',
+          Href: hasRouter() + '/dich-vu/dv-diem-sd-diem-khac',
+          hidden: true
+        },
+        {
+          Title: 'Dịch vụ chưa upload ảnh',
+          Href: hasRouter() + '/dich-vu/dich-vu-chua-upload-anh',
+          hidden: true
+        }
+      ]
+    },
+    {
+      Title: 'Khách hàng',
+      TitleKey: 'KHACH_HANG',
+      IconClass: 'fa-regular fa-chart-user icon',
+      Href: hasRouter() + '/khach-hang',
+      Children: [
+        {
+          Title: 'Tổng quan khách hàng',
+          Desc: 'Phân tích tăng trưởng, giữ chân, hành vi, RFM, App.',
+          Href: hasRouter() + '/khach-hang/tong-quan-khach-hang'
+        },
+        {
+          Title: 'Danh sách khách hàng',
+          Href: hasRouter() + '/khach-hang/tong-quan'
+        },
+        {
+          Title: 'Tổng hợp khách hàng',
+          Href: hasRouter() + '/khach-hang/tong-hop'
+        },
+        // Chi tiêu cũ (Report1) — đã ẩn, thay bằng Chi tiêu mới /khach-hang/chi-tieu-2
+        {
+          Title: 'Chi tiêu (cũ)',
+          Href: hasRouter() + '/khach-hang/chi-tieu',
+          hidden: true
+        },
+        {
+          Title: 'Chi tiêu',
+          Href: hasRouter() + '/khach-hang/chi-tieu-2'
+        },
+        {
+          Title: 'Sử dụng dịch vụ',
+          Href: hasRouter() + '/khach-hang/su-dung-dich-vu'
+        },
+        {
+          Title: 'Dự kiến',
+          Href: hasRouter() + '/khach-hang/du-kien'
+        },
+        {
+          Title: 'Tần suất sử dụng',
+          Href: hasRouter() + '/khach-hang/tan-suat-su-dung'
+        },
+        {
+          Title: 'Chuyển đổi',
+          Href: hasRouter() + '/khach-hang/chuyen-doi',
+          hidden: true
+        }
+      ]
+    },
+    {
+      Title: 'Tài chính & Lợi nhuận',
       TitleKey: 'BAO_CAO_THU_CHI',
       IconClass: 'fa-regular fa-piggy-bank icon',
       Href: hasRouter() + '/bao-cao-thu-chi',
       Children: [
         {
-          Title: 'Thu chi & Sổ quỹ',
-          Href: hasRouter() + '/bao-cao-thu-chi/tong-quan'
+          Title: 'Tổng quan tài chính',
+          Desc: 'Phân tích doanh thu, lợi nhuận, chi phí, dòng tiền và tài sản.',
+          Href: hasRouter() + '/bao-cao-thu-chi/tai-chinh-loi-nhuan'
         },
         {
-          Title: 'Thanh toán các phương thức chuyển khoản',
-          Href: hasRouter() + '/bao-cao-thu-chi/cac-phuong-thuc-thanh-toan'
-        }
-      ]
-    },
-    {
-      Title: 'Công nợ',
-      TitleKey: 'CONG_NO',
-      IconClass: 'fa-regular fa-chart-mixed icon',
-      Href: hasRouter() + '/cong-no',
-      Children: [
+          Title: 'Thu chi / Sổ quỹ',
+          Href: hasRouter() + '/bao-cao-thu-chi/tong-quan'
+        },
+        // Menu "Công nợ" cũ đã gộp vào đây (route /cong-no/... giữ nguyên để giữ quyền)
         {
           Title: 'Công nợ',
           Href: hasRouter() + '/cong-no/danh-sach'
         },
         {
-          Title: 'Báo cáo khóa nợ',
-          Href: hasRouter() + '/cong-no/khoa-no'
+          // 1 menu, trong trang có 2 nút chuyển Khóa nợ / Tặng (mặc định Khóa nợ)
+          Title: 'Khóa nợ / Tặng',
+          Href: hasRouter() + '/cong-no/khoa-no',
+          Alias: [hasRouter() + '/cong-no/tang']
         },
         {
           Title: 'Báo cáo tặng',
-          Href: hasRouter() + '/cong-no/tang'
+          Href: hasRouter() + '/cong-no/tang',
+          hidden: true
+        },
+        {
+          Title: 'Thanh toán các phương thức chuyển khoản',
+          Href: hasRouter() + '/bao-cao-thu-chi/cac-phuong-thuc-thanh-toan'
         }
       ]
     },
@@ -234,6 +261,16 @@ function NavBar(props) {
       IconClass: 'fa-regular fa-chart-candlestick icon',
       Href: hasRouter() + '/nhan-vien',
       Children: [
+        {
+          Title: 'Tổng quan nhân viên',
+          Desc: 'Phân tích ngày công, ca dịch vụ, doanh số, KPI và quỹ lương.',
+          Href: hasRouter() + '/nhan-vien/tong-quan-nhan-vien',
+          // Ẩn khi khách dùng bảng lương riêng (bang-luong-2 / -3 / -4)
+          hidden:
+            GlobalConfig?.Admin?.Nola_chinhsachluongchitiet ||
+            GlobalConfig?.Admin?.chinhsachluongchitiet ||
+            GlobalConfig?.Admin?.queen_chinhsachluongchitiet
+        },
         {
           Title: 'Lương ca dịch vụ',
           Href: hasRouter() + '/nhan-vien/luong-ca-dich-vu'
@@ -276,11 +313,16 @@ function NavBar(props) {
       ]
     },
     {
-      Title: 'Tồn kho',
+      Title: 'Kho & Hàng tồn',
       TitleKey: 'TON_KHO',
       IconClass: 'fa-regular fa-chart-pie icon',
-      Href: hasRouter() + '/ton-kho',
+      Href: hasRouter() + '/ton-kho/tong-quan-kho',
       Children: [
+        {
+          Title: 'Tổng quan kho',
+          Desc: 'Giá trị tồn, xuất nhập, tiêu hao NVL, dự báo NVL cho dịch vụ đã bán, cảnh báo hạn dùng.',
+          Href: hasRouter() + '/ton-kho/tong-quan-kho'
+        },
         {
           Title: 'Tồn kho',
           Href: hasRouter() + '/ton-kho/danh-sach'
@@ -446,6 +488,12 @@ function NavBar(props) {
     )
   }
 
+  const isSubActive = sub =>
+    isActive(sub.Href) || (sub.Alias || []).some(isActive)
+  // Menu mẹ sáng khi đang ở trang con (kể cả route khác gốc, vd /cong-no/...)
+  const isGroupActive = item =>
+    isActive(item.Href) || (item.Children || []).some(isSubActive)
+
   if (width < 1200) {
     return (
       <div className={clsx('ezs-navbars-mobile', isShowMobile && 'show')}>
@@ -466,7 +514,9 @@ function NavBar(props) {
                   >
                     {item.TitleKey === 'BAO_CAO_NGAY' && !window.isApp ? (
                       // Menu mẹ "Báo cáo ngày" vào thẳng Tổng quan cơ sở
-                      <NavLink to={hasRouter() + '/bao-cao-ngay/tong-quan-co-so'}>
+                      <NavLink
+                        to={hasRouter() + '/bao-cao-ngay/tong-quan-co-so'}
+                      >
                         <i className={item.IconClass}></i>
                         <span>{item.Title}</span>
                       </NavLink>
@@ -517,6 +567,11 @@ function NavBar(props) {
                                       </i>
                                       <span className="menu-text">
                                         {sub.Title}
+                                        {sub.Desc && (
+                                          <span className="ezs-navbar__desc">
+                                            {sub.Desc}
+                                          </span>
+                                        )}
                                       </span>
                                     </NavLink>
                                   )}
@@ -545,7 +600,7 @@ function NavBar(props) {
                 // Menu mẹ "Báo cáo ngày" vào thẳng Tổng quan cơ sở
                 <NavLink
                   className={clsx(
-                    isActive(item.Href) && 'active',
+                    isGroupActive(item) && 'active',
                     'cursor-pointer'
                   )}
                   to={hasRouter() + '/bao-cao-ngay/tong-quan-co-so'}
@@ -560,7 +615,7 @@ function NavBar(props) {
                 <>
                   {window.AppNavigation && item.TitleKey === 'BAO_CAO_NGAY' ? (
                     <a
-                      className={clsx(isActive(item.Href) && 'active')}
+                      className={clsx(isGroupActive(item) && 'active')}
                       onClick={() =>
                         window.AppNavigation &&
                         window.AppNavigation('/report-preview/')
@@ -574,7 +629,7 @@ function NavBar(props) {
                     </a>
                   ) : (
                     <NavLink
-                      className={clsx(isActive(item.Href) && 'active')}
+                      className={clsx(isGroupActive(item) && 'active')}
                       to={item.Href}
                     >
                       <i className={item.IconClass}></i>
@@ -611,9 +666,7 @@ function NavBar(props) {
                               sub.Href ===
                                 '/admin/?mdl20=R23&act20=index#rp:/bao-cao-ngay/tong-quan' ? (
                                 <a
-                                  className={clsx(
-                                    isActive(sub.Href) && 'active'
-                                  )}
+                                  className={clsx(isSubActive(sub) && 'active')}
                                   href="#"
                                   onClick={() =>
                                     window.AppNavigation &&
@@ -624,12 +677,15 @@ function NavBar(props) {
                                 </a>
                               ) : (
                                 <NavLink
-                                  className={clsx(
-                                    isActive(sub.Href) && 'active'
-                                  )}
+                                  className={clsx(isSubActive(sub) && 'active')}
                                   to={sub.Href}
                                 >
                                   {sub.Title}
+                                  {sub.Desc && (
+                                    <span className="ezs-navbar__desc">
+                                      {sub.Desc}
+                                    </span>
+                                  )}
                                 </NavLink>
                               )}
                             </>
