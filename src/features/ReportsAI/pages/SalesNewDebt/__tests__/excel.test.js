@@ -1,4 +1,9 @@
-import { buildPaymentSheet, EXCEL_HEAD, MONEY_COLS, sheetToHtml } from '../excel'
+import {
+  buildPaymentSheet,
+  EXCEL_HEAD,
+  MONEY_COLS,
+  sheetToHtml
+} from '../excel'
 
 const row = {
   OrderID: 65448,
@@ -28,7 +33,9 @@ const row = {
 }
 
 it('bảng Excel: tiêu đề theo mẫu + 1 dòng / lần thanh toán', () => {
-  const t = buildPaymentSheet([row], id => (id === 12757 ? 'Cơ sở Thanh Hóa' : ''))
+  const t = buildPaymentSheet([row], id =>
+    id === 12757 ? 'Cơ sở Thanh Hóa' : ''
+  )
   expect(t[0]).toBe(EXCEL_HEAD)
   const r = t[1]
   const at = h => r[EXCEL_HEAD.indexOf(h)]
@@ -46,7 +53,9 @@ it('bảng Excel: tiêu đề theo mẫu + 1 dòng / lần thanh toán', () => {
   expect(at('TỔNG ĐÃ THANH TOÁN')).toBe('')
   expect(at('CÒN NỢ')).toBe(0)
   // Mã - Tên [xSL] - Tiền, mỗi thành phần 1 dòng (thiếu mã thì bỏ phần mã)
-  expect(at('CHI TIẾT')).toBe('NVL 729 - Toner Pro [x2] - 2.000.000\nSon [x1] - 0')
+  expect(at('CHI TIẾT')).toBe(
+    'NVL 729 - Toner Pro [x2] - 2.000.000\nSon [x1] - 0'
+  )
   expect(r).toHaveLength(EXCEL_HEAD.length)
 })
 

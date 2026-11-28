@@ -9,7 +9,12 @@ const fmt = v =>
  * Chế độ "Theo cơ sở": mỗi dòng 1 mặt hàng, mỗi cột 1 cơ sở được xem, cột cuối là Tổng.
  * data: phản hồi r27@OrderQtyByStock ({ lst: [...] })
  */
-export default function OnStockTable({ data, loading, selectedId, roleStocks }) {
+export default function OnStockTable({
+  data,
+  loading,
+  selectedId,
+  roleStocks
+}) {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState({ key: null, dir: 'desc' }) // key: null | 'title' | 'code' | 'total' | stockId
 
@@ -41,7 +46,10 @@ export default function OnStockTable({ data, loading, selectedId, roleStocks }) 
         ? s.dir === 'desc'
           ? { key, dir: 'asc' }
           : { key: null, dir: 'desc' }
-        : { key, dir: typeof key === 'string' && key !== 'total' ? 'asc' : 'desc' }
+        : {
+            key,
+            dir: typeof key === 'string' && key !== 'total' ? 'asc' : 'desc'
+          }
     )
 
   const Th = ({ k, children, className = '' }) => {
@@ -50,9 +58,15 @@ export default function OnStockTable({ data, loading, selectedId, roleStocks }) 
       <th
         scope="col"
         className={className}
-        aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+        aria-sort={
+          active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'
+        }
       >
-        <button type="button" className={`os-sort ${active ? 'is-active' : ''}`} onClick={() => onSort(k)}>
+        <button
+          type="button"
+          className={`os-sort ${active ? 'is-active' : ''}`}
+          onClick={() => onSort(k)}
+        >
           {children}
           <span className="os-sort-ic" aria-hidden="true">
             {active ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}
@@ -89,7 +103,9 @@ export default function OnStockTable({ data, loading, selectedId, roleStocks }) 
           </div>
         ) : !shown.length ? (
           <div className="os-empty">
-            {rows.length ? 'Không có mặt hàng khớp từ khoá.' : 'Không có mặt hàng nào bán ra trong khoảng ngày này.'}
+            {rows.length
+              ? 'Không có mặt hàng khớp từ khoá.'
+              : 'Không có mặt hàng nào bán ra trong khoảng ngày này.'}
           </div>
         ) : (
           <table className="os-table">
@@ -121,7 +137,10 @@ export default function OnStockTable({ data, loading, selectedId, roleStocks }) 
                   {columns.map(c => {
                     const v = r.byStock[c.id] || 0
                     return (
-                      <td key={c.id} className={`os-r os-num ${v ? '' : 'is-zero'}`}>
+                      <td
+                        key={c.id}
+                        className={`os-r os-num ${v ? '' : 'is-zero'}`}
+                      >
                         {v ? fmt(v) : '–'}
                       </td>
                     )
@@ -149,7 +168,8 @@ export default function OnStockTable({ data, loading, selectedId, roleStocks }) 
       </div>
       {q && !loading && rows.length > 0 && (
         <div className="os-note">
-          Đang lọc {shown.length}/{rows.length} mặt hàng — dòng Tổng tính trên tất cả mặt hàng.
+          Đang lọc {shown.length}/{rows.length} mặt hàng — dòng Tổng tính trên
+          tất cả mặt hàng.
         </div>
       )}
     </div>

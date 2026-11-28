@@ -81,8 +81,19 @@ function GroupTable({ group }) {
  * (API của trang Doanh số thực thu cũ), theo bộ lọc hiện tại: cơ sở + khoảng ngày.
  * stockId: '' = tất cả cơ sở (giống trang cũ).
  */
-export default function ActualSellModal({ show, onHide, stockId, from, to, stockName }) {
-  const [state, setState] = useState({ loading: false, groups: null, error: '' })
+export default function ActualSellModal({
+  show,
+  onHide,
+  stockId,
+  from,
+  to,
+  stockName
+}) {
+  const [state, setState] = useState({
+    loading: false,
+    groups: null,
+    error: ''
+  })
 
   useEffect(() => {
     if (!show) return
@@ -110,11 +121,19 @@ export default function ActualSellModal({ show, onHide, stockId, from, to, stock
           })
           return
         }
-        setState({ loading: false, groups: buildActualSell(data?.result), error: '' })
+        setState({
+          loading: false,
+          groups: buildActualSell(data?.result),
+          error: ''
+        })
       })
       .catch(() => {
         if (alive)
-          setState({ loading: false, groups: null, error: 'Không tải được dữ liệu.' })
+          setState({
+            loading: false,
+            groups: null,
+            error: 'Không tải được dữ liệu.'
+          })
       })
     return () => {
       alive = false

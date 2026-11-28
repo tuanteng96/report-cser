@@ -437,7 +437,9 @@ export function PaymentTable({ rows, onOpen }) {
 
 /* ================= Popup chi tiết đơn ================= */
 const Field = ({ k, v, full, total }) => (
-  <div className={`sp-stack ${full ? 'sp-full' : ''} ${total ? 'sp-total' : ''}`}>
+  <div
+    className={`sp-stack ${full ? 'sp-full' : ''} ${total ? 'sp-total' : ''}`}
+  >
     <span className="sp-k">{k}</span>
     <span className="sp-v">{v}</span>
   </div>
@@ -488,7 +490,11 @@ export function PaymentDetailModal({ row, onHide }) {
                 <Field k="Ví" v={money(row.Vi)} />
                 <Field k="Thẻ tiền" v={money(row.TheTien)} />
                 <span aria-hidden="true" />
-                <Field k="Tổng ví/thẻ tiền" v={money(sumMoneyCard(row))} total />
+                <Field
+                  k="Tổng ví/thẻ tiền"
+                  v={money(sumMoneyCard(row))}
+                  total
+                />
               </div>
             </section>
             <section className="sp-dlg-sec sp-dlg-lg">

@@ -14,9 +14,19 @@ describe('buildActualGroup', () => {
       'Dịch vụ & Phụ phí',
       'Thẻ tiền'
     ])
-    expect(g.rows[0]).toMatchObject({ total: 400, cash: 200, wallet: 200, totalPct: 40 })
+    expect(g.rows[0]).toMatchObject({
+      total: 400,
+      cash: 200,
+      wallet: 200,
+      totalPct: 40
+    })
     expect(g.rows[1].cashPct).toBe(66.7)
-    expect(g.rows[2]).toMatchObject({ total: 0, cash: 0, wallet: 0, totalPct: 0 })
+    expect(g.rows[2]).toMatchObject({
+      total: 0,
+      cash: 0,
+      wallet: 0,
+      totalPct: 0
+    })
   })
 
   it('nhóm trống: số 0, không có tỉ trọng', () => {

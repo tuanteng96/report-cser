@@ -64,7 +64,8 @@ const num = v => {
   return Number.isFinite(n) ? n : 0
 }
 
-export const sumCount = list => (list || []).reduce((s, x) => s + num(x.count), 0)
+export const sumCount = list =>
+  (list || []).reduce((s, x) => s + num(x.count), 0)
 
 /** Xếp giảm dần, gắn màu cố định theo thứ tự, % theo tổng tất cả (không chỉ top) */
 export const ranked = list => {
@@ -95,16 +96,30 @@ export const mapSummary = s => {
   const to = Math.max(19, ...hs)
   const slots = []
   for (let h = from; h <= to; h++)
-    slots.push({ label: `${pad(h)}:00 - ${pad(h + 1)}:00`, count: byHour.get(h) || 0 })
+    slots.push({
+      label: `${pad(h)}:00 - ${pad(h + 1)}:00`,
+      count: byHour.get(h) || 0
+    })
   return {
     total: num(s.Total),
     doing: num(s.Doing),
     done: num(s.Done),
-    services: (s.Services || []).map(x => ({ id: x.ID, label: x.Title || '–', count: num(x.Count) })),
-    employees: (s.Staffs || []).map(x => ({ id: x.ID, label: x.FullName || `#${x.ID}`, count: num(x.Count) })),
+    services: (s.Services || []).map(x => ({
+      id: x.ID,
+      label: x.Title || '–',
+      count: num(x.Count)
+    })),
+    employees: (s.Staffs || []).map(x => ({
+      id: x.ID,
+      label: x.FullName || `#${x.ID}`,
+      count: num(x.Count)
+    })),
     slots
   }
 }
 
 export const fmtPct = (v, d = 1) =>
-  `${Number(v || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d })}%`
+  `${Number(v || 0).toLocaleString('vi-VN', {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d
+  })}%`

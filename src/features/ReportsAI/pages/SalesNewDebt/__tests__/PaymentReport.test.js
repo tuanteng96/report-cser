@@ -157,9 +157,14 @@ describe('PaymentReport', () => {
 
   it('tiêu đề bảng: 2 cột tổng ngay sau Loại, không còn 5 cột chi tiết; chip kiểu thanh toán', () => {
     const { container } = renderReport()
-    const heads = [...container.querySelectorAll('.sp-col-head > span')].map(s => s.textContent)
+    const heads = [...container.querySelectorAll('.sp-col-head > span')].map(
+      s => s.textContent
+    )
     const iType = heads.indexOf('Loại')
-    expect(heads.slice(iType + 1, iType + 3)).toEqual(['Tổng TM/CK/QT', 'Tổng ví/thẻ tiền'])
+    expect(heads.slice(iType + 1, iType + 3)).toEqual([
+      'Tổng TM/CK/QT',
+      'Tổng ví/thẻ tiền'
+    ])
     ;['Tiền mặt', 'Chuyển khoản', 'Quẹt thẻ', 'Ví', 'Thẻ tiền'].forEach(h =>
       expect(heads).not.toContain(h)
     )

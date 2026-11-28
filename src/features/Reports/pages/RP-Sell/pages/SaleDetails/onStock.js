@@ -15,12 +15,16 @@ const num = v => {
  * - roleStocks: danh sách cơ sở bộ lọc cho xem ({value,label} hoặc {ID,Title})
  * Cơ sở có dữ liệu nhưng không nằm trong danh sách vẫn được thêm cột (không mất số).
  */
-export const stockColumns = (lst, { selectedId = '', roleStocks = [] } = {}) => {
+export const stockColumns = (
+  lst,
+  { selectedId = '', roleStocks = [] } = {}
+) => {
   const cols = []
   const seen = new Set()
   const add = (id, title) => {
     const n = Number(id)
-    if (!Number.isInteger(n) || n <= 0 || n === WAREHOUSE_ID || seen.has(n)) return
+    if (!Number.isInteger(n) || n <= 0 || n === WAREHOUSE_ID || seen.has(n))
+      return
     seen.add(n)
     cols.push({ id: n, title: title || `Cơ sở ${n}` })
   }

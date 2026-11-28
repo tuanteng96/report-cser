@@ -218,9 +218,7 @@ describe('CustomerTimeline', () => {
       `TM ${fmt(1030000)} • CK ${fmt(3000000)}`,
       `Ví ${fmt(100000)} • TT ${fmt(3000000)}`
     ])
-    expect(row.querySelector('.bc-debt').textContent).toBe(
-      `Nợ${fmt(6900000)}`
-    )
+    expect(row.querySelector('.bc-debt').textContent).toBe(`Nợ${fmt(6900000)}`)
     // chip nhân viên: số gọn, tên đầy đủ trong chú thích
     expect(row.querySelector('.bc-chips').textContent).toContain(
       'HH:LinhTM (+120k), ChuyenLH (+90k)'

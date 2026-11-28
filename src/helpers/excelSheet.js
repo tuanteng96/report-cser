@@ -14,11 +14,20 @@ const esc = s =>
 const msoFormat = f => f.replace(/([#,.0])/g, '\\$1')
 
 /** Dự phòng khi không có SpreadJS: bảng HTML mở được bằng Excel (.xls) */
-export const sheetToHtml = (title, table, { numberCols = [], numberFormat = '#,##0' } = {}) => {
+export const sheetToHtml = (
+  title,
+  table,
+  { numberCols = [], numberFormat = '#,##0' } = {}
+) => {
   const head = table[0] || []
   const rows = table.slice(1)
   const th = head
-    .map(h => `<th style="background:#E7E9EB;border:1px solid #000;font:12pt Arial">${esc(h)}</th>`)
+    .map(
+      h =>
+        `<th style="background:#E7E9EB;border:1px solid #000;font:12pt Arial">${esc(
+          h
+        )}</th>`
+    )
     .join('')
   const tr = rows
     .map(
@@ -26,10 +35,15 @@ export const sheetToHtml = (title, table, { numberCols = [], numberFormat = '#,#
         `<tr>${r
           .map((v, i) =>
             numberCols.includes(i) && v !== ''
-              ? `<td style="border:1px solid #000;mso-number-format:'${msoFormat(numberFormat)}'">${v}</td>`
+              ? `<td style="border:1px solid #000;mso-number-format:'${msoFormat(
+                  numberFormat
+                )}'">${v}</td>`
               : `<td style="border:1px solid #000;vertical-align:top;mso-number-format:'\\@'">${esc(
                   v
-                ).replace(/\n/g, '<br style="mso-data-placement:same-cell"/>')}</td>`
+                ).replace(
+                  /\n/g,
+                  '<br style="mso-data-placement:same-cell"/>'
+                )}</td>`
           )
           .join('')}</tr>`
     )
@@ -81,20 +95,35 @@ export const saveSheet = ({
         sheet.getCell(0, 0).value(title).font('18pt Arial')
         sheet.setArray(2, 0, table)
         sheet.getRange(2, 0, 1, cols).font('12pt Arial').backColor('#E7E9EB')
-        const border = new GC.Spread.Sheets.LineBorder('#000', GC.Spread.Sheets.LineStyle.thin)
+        const border = new GC.Spread.Sheets.LineBorder(
+          '#000',
+          GC.Spread.Sheets.LineStyle.thin
+        )
         const all = sheet.getRange(2, 0, table.length, cols)
         all.borderLeft(border)
         all.borderRight(border)
         all.borderTop(border)
         all.borderBottom(border)
         all.setBorder(border, { inside: true })
-        sheet.rowFilter(new GC.Spread.Sheets.Filter.HideRowFilter(sheet.getRange(2, 0, table.length, cols)))
-        numberCols.forEach(c => sheet.getRange(3, c, bodyRows, 1).formatter(numberFormat))
-        sheet.getRange(2, 0, table.length, 1).hAlign(GC.Spread.Sheets.HorizontalAlign.center)
+        sheet.rowFilter(
+          new GC.Spread.Sheets.Filter.HideRowFilter(
+            sheet.getRange(2, 0, table.length, cols)
+          )
+        )
+        numberCols.forEach(c =>
+          sheet.getRange(3, c, bodyRows, 1).formatter(numberFormat)
+        )
+        sheet
+          .getRange(2, 0, table.length, 1)
+          .hAlign(GC.Spread.Sheets.HorizontalAlign.center)
         for (let c = 0; c < cols; c++) sheet.autoFitColumn(c)
         if (wrapCols.length) {
-          wrapCols.forEach(c => sheet.getRange(3, c, bodyRows, 1).wordWrap(true))
-          sheet.getRange(3, 0, bodyRows, cols).vAlign(GC.Spread.Sheets.VerticalAlign.top)
+          wrapCols.forEach(c =>
+            sheet.getRange(3, c, bodyRows, 1).wordWrap(true)
+          )
+          sheet
+            .getRange(3, 0, bodyRows, cols)
+            .vAlign(GC.Spread.Sheets.VerticalAlign.top)
           for (let r = 3; r < table.length + 2; r++) sheet.autoFitRow(r)
         }
         wb.resumePaint()
@@ -115,9 +144,12 @@ export const saveSheet = ({
         console.log(e)
       }
     }
-    const blob = new Blob(['﻿', sheetToHtml(title, table, { numberCols, numberFormat })], {
-      type: 'application/vnd.ms-excel;charset=utf-8'
-    })
+    const blob = new Blob(
+      ['﻿', sheetToHtml(title, table, { numberCols, numberFormat })],
+      {
+        type: 'application/vnd.ms-excel;charset=utf-8'
+      }
+    )
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `${fileName}.xls`

@@ -341,9 +341,7 @@ export function TabApp({ data, open }) {
           tone="fuchsia"
           sub={`${fmtNum(a.RewardCount)} lượt đổi`}
           info={INFO.rewards}
-          onOpen={() =>
-            open({ key: 'REWARD', title: 'Khách đổi điểm' })
-          }
+          onOpen={() => open({ key: 'REWARD', title: 'Khách đổi điểm' })}
         />
         <KpiCard
           title="Tham gia Minigame"

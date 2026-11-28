@@ -40,17 +40,32 @@ const BAR_OPTS = {
   maintainAspectRatio: false,
   plugins: { legend: { display: false } },
   scales: {
-    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef1f6' } },
+    y: {
+      beginAtZero: true,
+      ticks: { precision: 0 },
+      grid: { color: '#eef1f6' }
+    },
     x: {
       grid: { display: false },
-      ticks: { autoSkip: false, maxRotation: 45, minRotation: 45, font: { size: 10 } }
+      ticks: {
+        autoSkip: false,
+        maxRotation: 45,
+        minRotation: 45,
+        font: { size: 10 }
+      }
     }
   }
 }
 
 const LinkIcon = ({ type }) =>
   type === 'img' ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -58,8 +73,18 @@ const LinkIcon = ({ type }) =>
       />
     </svg>
   ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+      />
     </svg>
   )
 
@@ -86,7 +111,11 @@ function TopList({ items, limit = 5 }) {
     <ul className="ssv-top">
       {items.slice(0, limit).map(x => (
         <li key={`${x.label}-${x._i}`}>
-          <span className="ssv-dot" style={{ background: x.color }} aria-hidden="true" />
+          <span
+            className="ssv-dot"
+            style={{ background: x.color }}
+            aria-hidden="true"
+          />
           <span className="ssv-top-name" title={x.label}>
             {x.label}
           </span>
@@ -98,13 +127,24 @@ function TopList({ items, limit = 5 }) {
   )
 }
 
-function ChartCard({ title, children, onMore, moreText = 'Xem tất cả chi tiết', className = '' }) {
+function ChartCard({
+  title,
+  children,
+  onMore,
+  moreText = 'Xem tất cả chi tiết',
+  className = ''
+}) {
   return (
     <section className={`ssv-card ${className}`}>
       <h3 className="ssv-card-title">{title}</h3>
       {children}
       <div className="ssv-card-foot">
-        <button type="button" className="ssv-more" onClick={onMore} aria-haspopup="dialog">
+        <button
+          type="button"
+          className="ssv-more"
+          onClick={onMore}
+          aria-haspopup="dialog"
+        >
           {moreText}
         </button>
       </div>
@@ -113,9 +153,21 @@ function ChartCard({ title, children, onMore, moreText = 'Xem tất cả chi ti�
 }
 
 const MODAL_CFG = {
-  service: { title: 'Danh sách dịch vụ', totalLabel: 'Tổng dịch vụ', file: 'theo-dich-vu' },
-  employee: { title: 'Danh sách nhân viên', totalLabel: 'Tổng ca', file: 'theo-nhan-vien' },
-  time: { title: 'Danh sách theo khung thời gian', totalLabel: 'Tổng số ca', file: 'theo-khung-gio' }
+  service: {
+    title: 'Danh sách dịch vụ',
+    totalLabel: 'Tổng dịch vụ',
+    file: 'theo-dich-vu'
+  },
+  employee: {
+    title: 'Danh sách nhân viên',
+    totalLabel: 'Tổng ca',
+    file: 'theo-nhan-vien'
+  },
+  time: {
+    title: 'Danh sách theo khung thời gian',
+    totalLabel: 'Tổng số ca',
+    file: 'theo-khung-gio'
+  }
 }
 
 const round2 = v => Math.round((Number(v) || 0) * 100) / 100
@@ -129,7 +181,13 @@ export const buildDetailTable = (type, rows) => {
   if (type === 'service')
     return [
       ['STT', 'ID DỊCH VỤ', 'TÊN DỊCH VỤ', 'SỐ LƯỢNG', 'TỈ LỆ (%)'],
-      ...rows.map((r, i) => [i + 1, r.id ?? '', r.label, round2(r.count), pct(r.count)]),
+      ...rows.map((r, i) => [
+        i + 1,
+        r.id ?? '',
+        r.label,
+        round2(r.count),
+        pct(r.count)
+      ]),
       ['', '', 'TỔNG', total, raw ? 100 : 0]
     ]
   if (type === 'employee')
@@ -157,7 +215,8 @@ const slug = s =>
 
 function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
   const cfg = MODAL_CFG[type]
-  const rows = type === 'service' ? services : type === 'employee' ? employees : slots
+  const rows =
+    type === 'service' ? services : type === 'employee' ? employees : slots
   // Tổng làm tròn số nguyên (nhân viên có phần lẻ 0,5 / 0,33 -> 36,99 hiện 37)
   const total = Math.round(sumCount(rows))
   const [exporting, setExporting] = useState(false)
@@ -170,10 +229,16 @@ function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
       const { stockName = '', from = '', to = '' } = exportInfo || {}
       const range = from && to ? (from === to ? from : `${from} - ${to}`) : ''
       await saveSheet({
-        fileName: ['dich-vu-thuc-hien', cfg.file, slug(range), slug(stockName)].filter(Boolean).join('-'),
-        title: [`Dịch vụ thực hiện - ${cfg.title}`, stockName, range].filter(Boolean).join(' · '),
+        fileName: ['dich-vu-thuc-hien', cfg.file, slug(range), slug(stockName)]
+          .filter(Boolean)
+          .join('-'),
+        title: [`Dịch vụ thực hiện - ${cfg.title}`, stockName, range]
+          .filter(Boolean)
+          .join(' · '),
         table,
-        numberCols: table[0].map((h, i) => (/SỐ LƯỢNG|TỔNG SỐ CA|TỈ LỆ/.test(h) ? i : -1)).filter(i => i >= 0),
+        numberCols: table[0]
+          .map((h, i) => (/SỐ LƯỢNG|TỔNG SỐ CA|TỈ LỆ/.test(h) ? i : -1))
+          .filter(i => i >= 0),
         numberFormat: 'General'
       })
     } finally {
@@ -182,7 +247,15 @@ function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
   }
 
   return (
-    <Modal show={!!type} onHide={onHide} size="lg" centered scrollable dialogClassName="ssv-dlg" aria-labelledby="ssv-dlg-title">
+    <Modal
+      show={!!type}
+      onHide={onHide}
+      size="lg"
+      centered
+      scrollable
+      dialogClassName="ssv-dlg"
+      aria-labelledby="ssv-dlg-title"
+    >
       {cfg && (
         <>
           <Modal.Header closeButton closeLabel="Đóng">
@@ -199,7 +272,15 @@ function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
                   disabled={exporting || !rows.length}
                   aria-busy={exporting}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M12 3v12" />
                     <path d="M7 10l5 5 5-5" />
                     <path d="M5 21h14" />
@@ -215,7 +296,11 @@ function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
                 <tr>
                   {type === 'service' && <th scope="col">ID dịch vụ</th>}
                   <th scope="col">
-                    {type === 'service' ? 'Tên dịch vụ' : type === 'employee' ? 'Tên nhân viên' : 'Thời gian'}
+                    {type === 'service'
+                      ? 'Tên dịch vụ'
+                      : type === 'employee'
+                      ? 'Tên nhân viên'
+                      : 'Thời gian'}
                   </th>
                   <th scope="col" className="ssv-r">
                     {type === 'time' ? 'Tổng số ca' : 'Số lượng'}
@@ -228,10 +313,16 @@ function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={`${r.label}-${i}`}>
-                    {type === 'service' && <td className="ssv-muted">{r.id ?? '–'}</td>}
+                    {type === 'service' && (
+                      <td className="ssv-muted">{r.id ?? '–'}</td>
+                    )}
                     <td>
                       {type !== 'time' && r.color && (
-                        <span className="ssv-dot" style={{ background: r.color }} aria-hidden="true" />
+                        <span
+                          className="ssv-dot"
+                          style={{ background: r.color }}
+                          aria-hidden="true"
+                        />
                       )}
                       {r.label}
                     </td>
@@ -239,7 +330,9 @@ function DetailModal({ type, onHide, services, employees, slots, exportInfo }) {
                       {fmt(r.count)}
                       {type === 'time' ? ' ca' : ''}
                     </td>
-                    <td className="ssv-r ssv-num">{fmtPct(total ? (r.count / total) * 100 : 0, 2)}</td>
+                    <td className="ssv-r ssv-num">
+                      {fmtPct(total ? (r.count / total) * 100 : 0, 2)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -261,11 +354,21 @@ export default function ServiceSummary({ data, loading, exportInfo }) {
 
   const services = useMemo(() => ranked(d.services), [d.services])
   const employees = useMemo(() => ranked(d.employees), [d.employees])
-  const slots = useMemo(() => (d.slots || []).map(s => ({ ...s, count: Number(s.count) || 0 })), [d.slots])
+  const slots = useMemo(
+    () => (d.slots || []).map(s => ({ ...s, count: Number(s.count) || 0 })),
+    [d.slots]
+  )
 
   const pie = list => ({
     labels: list.map(x => x.label),
-    datasets: [{ data: list.map(x => x.count), backgroundColor: list.map(x => x.color), borderColor: '#fff', borderWidth: 1 }]
+    datasets: [
+      {
+        data: list.map(x => x.count),
+        backgroundColor: list.map(x => x.color),
+        borderColor: '#fff',
+        borderWidth: 1
+      }
+    ]
   })
   const bar = {
     labels: slots.map(s => s.label),
@@ -289,24 +392,41 @@ export default function ServiceSummary({ data, loading, exportInfo }) {
       )}
 
       <div className="ssv-grid">
-        <StatCard tone="pink" title="Tổng dịch vụ" value={`+${fmt(d.total)}`} wide>
+        <StatCard
+          tone="pink"
+          title="Tổng dịch vụ"
+          value={`+${fmt(d.total)}`}
+          wide
+        >
           <nav className="ssv-links" aria-label="Báo cáo liên quan">
             {SERVICE_LINKS.map((l, i) => (
-              <NavLink key={l.path} to={hasRouter() + l.path} className="ssv-link">
+              <NavLink
+                key={l.path}
+                to={hasRouter() + l.path}
+                className="ssv-link"
+              >
                 <LinkIcon type={i === 1 ? 'img' : 'swap'} />
                 <span>{i === 0 ? `${l.title} (Mua A dùng B)` : l.title}</span>
               </NavLink>
             ))}
           </nav>
         </StatCard>
-        <StatCard tone="yellow" title="Dịch vụ đang thực hiện" value={fmt(d.doing)} />
+        <StatCard
+          tone="yellow"
+          title="Dịch vụ đang thực hiện"
+          value={fmt(d.doing)}
+        />
         <StatCard tone="green" title="Dịch vụ hoàn thành" value={fmt(d.done)} />
       </div>
 
       <div className="ssv-grid">
         <ChartCard title="Tỉ lệ dịch vụ" onMore={() => setModal('service')}>
           <div className="ssv-chart">
-            {services.length ? <Pie data={pie(services)} options={ROUND_OPTS} /> : <div className="ssv-empty">Chưa có dữ liệu</div>}
+            {services.length ? (
+              <Pie data={pie(services)} options={ROUND_OPTS} />
+            ) : (
+              <div className="ssv-empty">Chưa có dữ liệu</div>
+            )}
           </div>
           <TopList items={services} />
         </ChartCard>

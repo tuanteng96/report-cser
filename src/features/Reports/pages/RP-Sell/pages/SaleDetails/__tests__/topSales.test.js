@@ -9,20 +9,14 @@ const list = [
 
 describe('topList', () => {
   it('TOP bán hàng: tất cả, xếp theo số lượng', () => {
-    expect(topList(list, { sortKey: TOP_MODES.qty.sortKey }).map(x => x.ProdTitle)).toEqual([
-      'B',
-      'D',
-      'A',
-      'C'
-    ])
+    expect(
+      topList(list, { sortKey: TOP_MODES.qty.sortKey }).map(x => x.ProdTitle)
+    ).toEqual(['B', 'D', 'A', 'C'])
   })
   it('TOP doanh số: tất cả, xếp theo doanh số (chuỗi số vẫn đúng)', () => {
-    expect(topList(list, { sortKey: TOP_MODES.money.sortKey }).map(x => x.ProdTitle)).toEqual([
-      'C',
-      'D',
-      'A',
-      'B'
-    ])
+    expect(
+      topList(list, { sortKey: TOP_MODES.money.sortKey }).map(x => x.ProdTitle)
+    ).toEqual(['C', 'D', 'A', 'B'])
   })
   it('lọc theo loại + giới hạn số dòng, không đổi mảng gốc', () => {
     const r = topList(list, { format: 1, sortKey: 'SumQTy', limit: 1 })

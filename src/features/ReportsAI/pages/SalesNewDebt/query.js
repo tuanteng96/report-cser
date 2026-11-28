@@ -72,9 +72,13 @@ export const buildSalesPaymentParams = (
 // SQL trả loại dạng chữ ở cột PayType ("Thanh toán mới" / "Thanh toán nợ" / "Khấu trừ"),
 // có thể không có PayCode -> suy ra mã MOI / NO / KHAU_TRU.
 export const toPayCode = row => {
-  const code = String(row?.PayCode ?? '').trim().toUpperCase()
+  const code = String(row?.PayCode ?? '')
+    .trim()
+    .toUpperCase()
   if (PAY_TYPES.includes(code)) return code
-  const t = String(row?.PayType ?? '').trim().toLowerCase()
+  const t = String(row?.PayType ?? '')
+    .trim()
+    .toLowerCase()
   if (PAY_TYPES.includes(t.toUpperCase())) return t.toUpperCase()
   if (t.includes('mới')) return 'MOI'
   if (t.includes('nợ')) return 'NO'
@@ -87,7 +91,10 @@ export const toPayCode = row => {
  */
 export const parseSalesPayment = res => {
   const summary = res?.data?.[0]?.[0] || {}
-  const items = (res?.data?.[1] || []).map(r => ({ ...r, PayCode: toPayCode(r) }))
+  const items = (res?.data?.[1] || []).map(r => ({
+    ...r,
+    PayCode: toPayCode(r)
+  }))
   return {
     items,
     summary,

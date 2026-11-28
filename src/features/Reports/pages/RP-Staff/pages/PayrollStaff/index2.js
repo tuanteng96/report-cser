@@ -46,6 +46,23 @@ let NGUONG_TNCN = [
   }
 ]
 
+// Tỷ lệ hưởng theo số biên bản trong tháng (Điều 10, Điều 12)
+// Vị trí trong mảng = số lần vi phạm, vượt quá mảng thì hưởng 0%
+const TY_LE_NHOM_A = [1, 0.7, 0.5] // Điều 10.1
+const TY_LE_NHOM_B = [1, 0.5] // Điều 10.2
+
+const getTyLeHuong = ({ PHAT_A, PHAT_B, PHAT_C }) => {
+  const a = Number(PHAT_A) || 0
+  const b = Number(PHAT_B) || 0
+  const c = Number(PHAT_C) || 0
+
+  // Nhóm C từ lần 1 (Điều 10.3), hoặc có cả A và B
+  if (c >= 1 || (a >= 1 && b >= 1)) return 0
+
+  // Chỉ còn tối đa 1 trong 2 nhóm A, B có biên bản
+  return Math.min(TY_LE_NHOM_A[a] || 0, TY_LE_NHOM_B[b] || 0)
+}
+
 function PayrollStaff2(props) {
   const { CrStockID, Stocks, GlobalConfig } = useSelector(({ auth }) => ({
     CrStockID: auth?.Info?.CrStockID || '',
@@ -188,59 +205,34 @@ function PayrollStaff2(props) {
             Items: item?.SETTINGS?.Settings,
             Name: 'LUONG_NOP_BHXH'
           })
-          let DK_PHU_CAP_CHUYEN_CAN = getValueByName({
-            Items: item?.SETTINGS?.Settings,
-            Name: 'DK_PHU_CAP_CHUYEN_CAN'
-          })
+
           let WORKING_STATUS = getValueByName({
             Items: item?.SETTINGS?.Settings,
             Name: 'WORKING_STATUS',
             initial: 1
           })
-          // let NGAY_CONG_SETUP = getValueByName({
-          //   Items: item?.SETTINGS?.Settings,
-          //   Name: 'NGAY_CONG'
-          // })
-          // let NGAY_NGHI_SETUP = getValueByName({
-          //   Items: item?.SETTINGS?.Settings,
-          //   Name: 'NGAY_NGHI'
-          // })
-
-          // if (item?.User?.Address.toUpperCase() === 'PART TIME') {
-          //   newObj['TINH_THEO_CONG'] = false
-          // }
+          let PHAT_A = getValueByName({
+            Items: item?.SETTINGS?.Settings,
+            Name: 'PHAT_A'
+          })
+          let PHAT_B = getValueByName({
+            Items: item?.SETTINGS?.Settings,
+            Name: 'PHAT_B'
+          })
+          let PHAT_C = getValueByName({
+            Items: item?.SETTINGS?.Settings,
+            Name: 'PHAT_C'
+          })
 
           newObj['GIAM_TRU_GIA_CANH'] = getValueByName({
             Items: item?.SETTINGS?.Settings,
             Name: 'GIAM_TRU_GIA_CANH'
           })
           newObj['PHU_CAP_CHUC_VU'] = 0
-          // newObj['PHU_CAP_CHUC_VU'] = getValueByName({
-          //   Items: item?.SETTINGS?.Settings,
-          //   Name: 'PHU_CAP_CHUC_VU'
-          // })
+
           newObj['PHU_CAP_THAM_NIEN'] = 0
-          // newObj['PHU_CAP_THAM_NIEN'] = getValueByName({
-          //   Items: item?.SETTINGS?.Settings,
-          //   Name: 'PHU_CAP_THAM_NIEN'
-          // })
+
           newObj['PHU_CAP_AN_TRUA'] = 0
-          // newObj['PHU_CAP_AN_TRUA'] = RoundAmount(
-          //   (getValueByName({
-          //     Items: item?.SETTINGS?.Settings,
-          //     Name: 'PHU_CAP_TIEN_AN'
-          //   }) /
-          //     item?.NGAY_CONG) *
-          //     Math.round(item?.TrackValue?.WorkQty)
-          // )
-
-          // if (newObj['PHU_CAP_AN_TRUA'] > 300000) {
-          //   newObj['PHU_CAP_AN_TRUA'] = 300000
-          // }
-
-          // let WorkTimeSetting = item?.User?.WorkTimeSetting
-          //   ? JSON.parse(item?.User?.WorkTimeSetting)
-          //   : null
 
           newObj['NGAY_CONG_THUC_TE'] = 0
 
@@ -319,20 +311,20 @@ function PayrollStaff2(props) {
 
           newObj['LUONG_THEO_GIO'] = 0
 
+          newObj['PHU_CAP_CHUYEN_CAN'] = getValueByName({
+            Items: item?.SETTINGS?.Settings,
+            Name: 'PHU_CAP_CHUYEN_CAN'
+          })
+
           if (
-            Number(item?.TrackValue?.SO_LAN_DI_MUON_CN || 0) +
-              Number(item?.TrackValue?.SO_LAN_VE_SOM_CN || 0) <
-            DK_PHU_CAP_CHUYEN_CAN
+            PHAT_A ||
+            PHAT_B ||
+            PHAT_C ||
+            moment(filters.Mon).daysInMonth() - newObj.CONG_THUC_TE > 6
           ) {
-            newObj['PHU_CAP_CHUYEN_CAN'] = getValueByName({
-              Items: item?.SETTINGS?.Settings,
-              Name: 'PHU_CAP_CHUYEN_CAN'
-            })
-          } else {
             newObj['PHU_CAP_CHUYEN_CAN'] = 0
           }
 
-          newObj['DK_PHU_CAP_CHUYEN_CAN'] = DK_PHU_CAP_CHUYEN_CAN
           newObj['LUONG_NOP_BHXH'] = LUONG_NOP_BHXH
 
           newObj['NSD_LD_TRA'] = {
@@ -380,24 +372,6 @@ function PayrollStaff2(props) {
             (newObj?.PHU_CAP_NGOAI_GIO || 0) +
             (item?.PHAT_SINH_KHAC || 0) // Phụ cấp gửi xe
 
-          // newObj['TONG_PHU_CAP'] =
-          //   (newObj.PHU_CAP_CHUC_VU || 0) +
-          //   (newObj.PHU_CAP_THAM_NIEN || 0) +
-          //   (newObj.PHU_CAP_CHUYEN_CAN || 0) +
-          //   (newObj.PHU_CAP_AN_TRUA || 0) +
-          //   (item?.BANGLUONGBC?.LUONG_CA || 0) +
-          //   (item?.BANGLUONGBC?.HOA_HONG_Sanpham || 0) +
-          //   (item?.BANGLUONGBC?.HOA_HONG_Dichvu || 0) +
-          //   (item?.BANGLUONGBC?.HOA_HONG_Thetien || 0) +
-          //   (item?.BANGLUONGBC?.HOA_HONG_Phuphi || 0) +
-          //   (item?.BANGLUONGBC?.HOA_HONG_NVL || 0) +
-          //   (newObj?.PHU_CAP_NGOAI_GIO || 0) +
-          //   (item?.PHAT_SINH_KHAC || 0) +
-          //   (Math.abs(newObj.PHAT_DI_TRE_VE_SOM || 0) +
-          //     Math.abs(item?.BANGLUONGBC?.TRU_PHAT || 0)) +
-          //   (item?.BANGLUONGBC?.THUONG || 0) +
-          //   (item?.BANGLUONGBC?.KPI_Hoa_hong || 0)
-
           newObj['TONG_LUONG_THANG'] = 0
 
           if (newObj.TINH_THEO_CONG) {
@@ -406,21 +380,25 @@ function PayrollStaff2(props) {
             newObj['TONG_LUONG_THANG'] += newObj.LUONG_THEO_GIO || 0
           }
 
-          //newObj['TONG_LUONG_THANG'] += newObj['TONG_PHU_CAP']
-
-          newObj['TONG_LUONG_THANG'] +=
-            newObj['TONG_PHU_CAP'] +
-            (item?.BANGLUONGBC?.LUONG_CA || 0) +
+          let TONG_HOA_HONG =
             (item?.BANGLUONGBC?.HOA_HONG_Sanpham || 0) +
             (item?.BANGLUONGBC?.HOA_HONG_Dichvu || 0) +
             (item?.BANGLUONGBC?.HOA_HONG_Thetien || 0) +
             (item?.BANGLUONGBC?.HOA_HONG_Phuphi || 0) +
-            (item?.BANGLUONGBC?.HOA_HONG_NVL || 0) -
+            (item?.BANGLUONGBC?.HOA_HONG_NVL || 0) +
+            (newObj?.THUONG_HIEU_SUAT || 0)
+
+          newObj['TONG_HOA_HONG_THUC_NHAN'] =
+            TONG_HOA_HONG * getTyLeHuong({ PHAT_A, PHAT_B, PHAT_C })
+
+          newObj['TONG_LUONG_THANG'] +=
+            newObj['TONG_PHU_CAP'] +
+            (item?.BANGLUONGBC?.LUONG_CA || 0) +
+            newObj.TONG_HOA_HONG_THUC_NHAN -
             (Math.abs(newObj.PHAT_DI_TRE_VE_SOM || 0) +
               Math.abs(item?.BANGLUONGBC?.TRU_PHAT || 0)) +
             (item?.BANGLUONGBC?.THUONG || 0) +
-            (item?.BANGLUONGBC?.KPI_Hoa_hong || 0) +
-            newObj.THUONG_HIEU_SUAT
+            (item?.BANGLUONGBC?.KPI_Hoa_hong || 0)
 
           let THU_NHAP_TOI_THIEU = 0
 
@@ -496,7 +474,11 @@ function PayrollStaff2(props) {
             THUE_TNCN,
             LUONG_NV_THUC_NHAN,
             TONG_QUY_LUONG_CTY_TRA,
-            THU_NHAP_TOI_THIEU
+            THU_NHAP_TOI_THIEU,
+            PHAT_A,
+            PHAT_B,
+            PHAT_C,
+            TONG_HOA_HONG
           }
         })
       return rs.filter(x => x?.User?.Gender > 0)
@@ -557,6 +539,7 @@ function PayrollStaff2(props) {
       filters,
       Url: '/nhan-vien/bang-luong-2',
       Data: data || [],
+      GlobalConfig,
       hideLoading: () => {
         setLoadingExport(false)
       }
@@ -685,12 +668,6 @@ function PayrollStaff2(props) {
                     >
                       Lương theo ngày công
                     </th>
-                    <th
-                      rowSpan={2}
-                      className="uppercase p-3 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
-                    >
-                      Thưởng hiệu suất
-                    </th>
                     {/* <th
                       rowSpan={2}
                       className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
@@ -743,39 +720,11 @@ function PayrollStaff2(props) {
                       Tiền Tour
                     </th>
                     <th
-                      rowSpan={2}
-                      className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
+                      colSpan={GlobalConfig?.Admin?.bc_an_hhpp_hhnvl ? 9 : 8}
+                      className="uppercase p-3 font-semibold text-center border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
                     >
-                      HH sản phẩm
+                      Thưởng hoa hồng
                     </th>
-                    <th
-                      rowSpan={2}
-                      className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
-                    >
-                      HH dịch vụ
-                    </th>
-                    <th
-                      rowSpan={2}
-                      className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
-                    >
-                      HH bán thẻ
-                    </th>
-                    <th
-                      rowSpan={2}
-                      className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
-                    >
-                      HH thưởng
-                    </th>
-                    {!GlobalConfig?.Admin?.bc_an_hhpp_hhnvl && (
-                      <>
-                        <th
-                          rowSpan={2}
-                          className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
-                        >
-                          HH NVL
-                        </th>
-                      </>
-                    )}
 
                     <th
                       rowSpan={2}
@@ -895,6 +844,28 @@ function PayrollStaff2(props) {
                   </tr>
                   <tr>
                     {/* ------- */}
+                    {[
+                      'HH sản phẩm',
+                      'HH dịch vụ',
+                      'HH bán thẻ',
+                      'HH thưởng',
+                      GlobalConfig?.Admin?.bc_an_hhpp_hhnvl && 'HH NVL',
+                      'Thưởng hiệu suất',
+                      'Tổng hoa hồng',
+                      'Số lần phạt',
+                      'Hoa hồng sau phạt'
+                    ]
+                      .filter(Boolean)
+                      .map(title => (
+                        <th
+                          key={title}
+                          className="uppercase p-3 font-semibold text-center min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] min-h-[50px] font-number text-sm"
+                        >
+                          {title}
+                        </th>
+                      ))}
+                    {/* ------- */}
+                    {/* ------- */}
                     <th className="uppercase p-3 font-semibold text-center text-danger min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 min-h-[50px] font-number text-sm">
                       <div>BHXH 17.5%</div>
                       <div>(Soc. Ins 17.5%)</div>
@@ -989,9 +960,6 @@ function PayrollStaff2(props) {
                               )
                             : ''}
                         </td>
-                        <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                          {PriceHelper.formatVND(rowData?.THUONG_HIEU_SUAT)}
-                        </td>
                         {/* <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                           {!rowData?.TINH_THEO_CONG
                             ? PriceHelper.formatVND(rowData?.GIO_PARTIME)
@@ -1044,15 +1012,29 @@ function PayrollStaff2(props) {
                             rowData?.BANGLUONGBC?.HOA_HONG_Phuphi
                           )}
                         </td>
-                        {!GlobalConfig?.Admin?.bc_an_hhpp_hhnvl && (
-                          <>
-                            <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                              {PriceHelper.formatVND(
-                                rowData?.BANGLUONGBC?.HOA_HONG_NVL
-                              )}
-                            </td>
-                          </>
+                        {GlobalConfig?.Admin?.bc_an_hhpp_hhnvl && (
+                          <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                            {PriceHelper.formatVND(
+                              rowData?.BANGLUONGBC?.HOA_HONG_NVL
+                            )}
+                          </td>
                         )}
+                        <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          {PriceHelper.formatVND(rowData?.THUONG_HIEU_SUAT)}
+                        </td>
+                        <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          {PriceHelper.formatVND(rowData?.TONG_HOA_HONG)}
+                        </td>
+                        <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 whitespace-nowrap">
+                          <div>Phạt A ({rowData?.PHAT_A || 0})</div>
+                          <div>Phạt B ({rowData?.PHAT_B || 0})</div>
+                          <div>Phạt C ({rowData?.PHAT_C || 0})</div>
+                        </td>
+                        <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          {PriceHelper.formatVND(
+                            rowData?.TONG_HOA_HONG_THUC_NHAN
+                          )}
+                        </td>
                         <td className="p-3 bg-white max-w-[150px] min-w-[150px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                           {PriceHelper.formatVND(rowData?.PHU_CAP_NGOAI_GIO)}
                         </td>

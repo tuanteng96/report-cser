@@ -12,8 +12,16 @@ export const TOP_TABS = [
 ]
 
 export const TOP_MODES = {
-  qty: { title: 'TOP bán hàng', sortKey: 'SumQTy', hint: 'Xếp theo số lượng bán' },
-  money: { title: 'TOP doanh số', sortKey: 'SumTopay', hint: 'Xếp theo doanh số' }
+  qty: {
+    title: 'TOP bán hàng',
+    sortKey: 'SumQTy',
+    hint: 'Xếp theo số lượng bán'
+  },
+  money: {
+    title: 'TOP doanh số',
+    sortKey: 'SumTopay',
+    hint: 'Xếp theo doanh số'
+  }
 }
 
 const num = v => {

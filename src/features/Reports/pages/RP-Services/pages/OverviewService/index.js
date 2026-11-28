@@ -1126,121 +1126,121 @@ function OverviewService(props) {
       )}
       {/* Khối tổng quan cũ — không dùng nữa */}
       {!isStandard && (
-      <div className="row">
-        <div className="col-lg-4">
-          {loading && <LoadingSkeleton />}
-          {!loading && (
-            <div className="row" ref={elementRef}>
-              <div className="col-12 mb-20px">
-                <div
-                  className="rounded p-20px"
-                  style={{ backgroundColor: '#ffbed3' }}
-                >
-                  <div className="font-size-md fw-600 text-uppercase">
-                    Tổng dịch vụ
-                  </div>
-                  <ChartWidget2
-                    colors={{
-                      labelColor: '#343a40',
-                      strokeColor: '#fff',
-                      color: '#0d6efd',
-                      borderColor: '#f1fafe'
-                    }}
-                    height={30}
-                    data={[15, 25, 15, 40, 20, 50]}
-                  />
-                  <div className="mt-30px d-flex align-items-baseline">
-                    <div className="font-size-50 line-height-xxl fw-500 font-number">
-                      +{OverviewData?.TotalCasesInDay || 0}
+        <div className="row">
+          <div className="col-lg-4">
+            {loading && <LoadingSkeleton />}
+            {!loading && (
+              <div className="row" ref={elementRef}>
+                <div className="col-12 mb-20px">
+                  <div
+                    className="rounded p-20px"
+                    style={{ backgroundColor: '#ffbed3' }}
+                  >
+                    <div className="font-size-md fw-600 text-uppercase">
+                      Tổng dịch vụ
                     </div>
-                    <div className="fw-500 ml-10px font-size-md">dịch vụ</div>
+                    <ChartWidget2
+                      colors={{
+                        labelColor: '#343a40',
+                        strokeColor: '#fff',
+                        color: '#0d6efd',
+                        borderColor: '#f1fafe'
+                      }}
+                      height={30}
+                      data={[15, 25, 15, 40, 20, 50]}
+                    />
+                    <div className="mt-30px d-flex align-items-baseline">
+                      <div className="font-size-50 line-height-xxl fw-500 font-number">
+                        +{OverviewData?.TotalCasesInDay || 0}
+                      </div>
+                      <div className="fw-500 ml-10px font-size-md">dịch vụ</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-12 mb-20px">
+                  <div
+                    className="rounded p-20px"
+                    style={{ backgroundColor: '#e7c354' }}
+                  >
+                    <div className="font-size-md fw-600 text-uppercase">
+                      Dịch vụ đang thực hiện
+                    </div>
+                    <ChartWidget2
+                      colors={{
+                        labelColor: '#343a40',
+                        strokeColor: '#fff',
+                        color: '#8fbd56',
+                        borderColor: '#f1fafe'
+                      }}
+                      height={30}
+                      data={[15, 25, 15, 40, 20, 50]}
+                    />
+                    <div className="mt-30px d-flex align-items-baseline">
+                      <div className="font-size-50 line-height-xxl fw-500 font-number">
+                        {OverviewData?.DoingCases || 0}
+                      </div>
+                      <div className="fw-500 ml-10px font-size-md">dịch vụ</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-12">
+                  <div
+                    className="rounded p-20px"
+                    style={{ backgroundColor: '#8fbd56' }}
+                  >
+                    <div className="font-size-md fw-600 text-uppercase">
+                      Dịch vụ hoàn thành
+                    </div>
+                    <ChartWidget2
+                      colors={{
+                        labelColor: '#343a40',
+                        strokeColor: '#fff',
+                        color: '#8fbd56',
+                        borderColor: '#f1fafe'
+                      }}
+                      height={30}
+                      data={[15, 25, 15, 40, 20, 50]}
+                    />
+                    <div className="mt-30px d-flex align-items-baseline">
+                      <div className="font-size-50 line-height-xxl fw-500 font-number">
+                        {OverviewData?.DoneCases || 0}
+                      </div>
+                      <div className="fw-500 ml-10px font-size-md">dịch vụ</div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="col-12 mb-20px">
-                <div
-                  className="rounded p-20px"
-                  style={{ backgroundColor: '#e7c354' }}
-                >
-                  <div className="font-size-md fw-600 text-uppercase">
-                    Dịch vụ đang thực hiện
-                  </div>
-                  <ChartWidget2
-                    colors={{
-                      labelColor: '#343a40',
-                      strokeColor: '#fff',
-                      color: '#8fbd56',
-                      borderColor: '#f1fafe'
-                    }}
-                    height={30}
-                    data={[15, 25, 15, 40, 20, 50]}
-                  />
-                  <div className="mt-30px d-flex align-items-baseline">
-                    <div className="font-size-50 line-height-xxl fw-500 font-number">
-                      {OverviewData?.DoingCases || 0}
-                    </div>
-                    <div className="fw-500 ml-10px font-size-md">dịch vụ</div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-12">
-                <div
-                  className="rounded p-20px"
-                  style={{ backgroundColor: '#8fbd56' }}
-                >
-                  <div className="font-size-md fw-600 text-uppercase">
-                    Dịch vụ hoàn thành
-                  </div>
-                  <ChartWidget2
-                    colors={{
-                      labelColor: '#343a40',
-                      strokeColor: '#fff',
-                      color: '#8fbd56',
-                      borderColor: '#f1fafe'
-                    }}
-                    height={30}
-                    data={[15, 25, 15, 40, 20, 50]}
-                  />
-                  <div className="mt-30px d-flex align-items-baseline">
-                    <div className="font-size-50 line-height-xxl fw-500 font-number">
-                      {OverviewData?.DoneCases || 0}
-                    </div>
-                    <div className="fw-500 ml-10px font-size-md">dịch vụ</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <div className="col-lg-8">
-          <div className="row">
-            <div className="col-md-12">
-              <div
-                className="p-4 mt-4 bg-white rounded p-lg-5 w-100 mt-lg-0"
-                style={{ height: heightElm > 0 ? `${heightElm}px` : 'auto' }}
-              >
-                <div className="h-100" ref={elementWrap}>
-                  {loading && <LoadingChart />}
-                  {!loading && (
-                    <>
-                      {dataChart.labels.length > 0 ? (
-                        <ChartPie
-                          data={dataChart}
-                          options={optionsChart}
-                          height={heightWrap > 0 ? `${heightWrap}px` : 'auto'}
-                        />
-                      ) : (
-                        <ElementEmpty />
-                      )}
-                    </>
-                  )}
+          <div className="col-lg-8">
+            <div className="row">
+              <div className="col-md-12">
+                <div
+                  className="p-4 mt-4 bg-white rounded p-lg-5 w-100 mt-lg-0"
+                  style={{ height: heightElm > 0 ? `${heightElm}px` : 'auto' }}
+                >
+                  <div className="h-100" ref={elementWrap}>
+                    {loading && <LoadingChart />}
+                    {!loading && (
+                      <>
+                        {dataChart.labels.length > 0 ? (
+                          <ChartPie
+                            data={dataChart}
+                            options={optionsChart}
+                            height={heightWrap > 0 ? `${heightWrap}px` : 'auto'}
+                          />
+                        ) : (
+                          <ElementEmpty />
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
       )}
       <div className={`bg-white rounded ${isStandard ? '' : 'mt-25px'}`}>
         <div className="border-gray-200 px-20px py-15px border-bottom d-flex align-items-center justify-content-between">

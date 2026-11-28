@@ -7,11 +7,7 @@ import reportsApi from 'src/api/reports.api'
 import { PermissionHelpers } from 'src/helpers/PermissionHelpers'
 import Swal from 'sweetalert2'
 import TablePagination from 'src/components/Tables/TablePagination'
-import {
-  buildSalesPaymentParams,
-  parseSalesPayment,
-  payTypesOf
-} from './query'
+import { buildSalesPaymentParams, parseSalesPayment, payTypesOf } from './query'
 import PaymentReport from './PaymentReport'
 import ActualSellModal from './ActualSellModal'
 import { buildPaymentSheet, saveSheet } from './excel'
@@ -217,7 +213,9 @@ function SalesNewDebt(props) {
       const range =
         params.From === params.To
           ? moment(params.From).format('DD-MM-YYYY')
-          : `${moment(params.From).format('DD-MM-YYYY')}_${moment(params.To).format('DD-MM-YYYY')}`
+          : `${moment(params.From).format('DD-MM-YYYY')}_${moment(
+              params.To
+            ).format('DD-MM-YYYY')}`
       await saveSheet({
         fileName: `doanh-so-ban-moi-thu-no-${range}-${StockName || 'tat-ca'}`,
         title: 'Doanh số bán hàng (Bán mới + Thu nợ)',

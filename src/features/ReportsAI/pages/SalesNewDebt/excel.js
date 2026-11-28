@@ -9,7 +9,10 @@ import {
   sumMoneyCard,
   vnDate
 } from './format'
-import { saveSheet as saveSheetBase, sheetToHtml as sheetToHtmlBase } from 'src/helpers/excelSheet'
+import {
+  saveSheet as saveSheetBase,
+  sheetToHtml as sheetToHtmlBase
+} from 'src/helpers/excelSheet'
 
 const n = v => Number(v || 0)
 
@@ -46,7 +49,9 @@ export const EXCEL_HEAD = [
 ]
 
 // Chỉ số (0-based) các cột tiền -> định dạng #,##0
-export const MONEY_COLS = [9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+export const MONEY_COLS = [
+  9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+]
 
 const blank = v => (n(v) ? n(v) : '')
 
@@ -58,7 +63,11 @@ const fmtNum = v => n(v).toLocaleString('vi-VN')
 export const itemLines = r =>
   orderItems(r)
     .map(x =>
-      [x.pcode, `${String(x.name || '').trim()} [x${fmtNum(x.qty)}]`, fmtNum(x.tp)]
+      [
+        x.pcode,
+        `${String(x.name || '').trim()} [x${fmtNum(x.qty)}]`,
+        fmtNum(x.tp)
+      ]
         .filter(s => s !== undefined && s !== null && String(s).trim() !== '')
         .join(' - ')
     )

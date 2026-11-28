@@ -1,14 +1,24 @@
 import { mapSummary, ranked } from '../summaryData'
 import { buildDetailTable } from '../ServiceSummary'
 
-jest.mock('react-chartjs-2', () => ({ Bar: () => null, Doughnut: () => null, Pie: () => null }))
+jest.mock('react-chartjs-2', () => ({
+  Bar: () => null,
+  Doughnut: () => null,
+  Pie: () => null
+}))
 
 it('buildDetailTable: bảng Excel 3 popup, dòng cuối là Tổng', () => {
   const sv = buildDetailTable('service', [
     { id: 1, label: 'Chăm sóc da', count: 3 },
     { id: 2, label: 'Gội đầu', count: 1 }
   ])
-  expect(sv[0]).toEqual(['STT', 'ID DỊCH VỤ', 'TÊN DỊCH VỤ', 'SỐ LƯỢNG', 'TỈ LỆ (%)'])
+  expect(sv[0]).toEqual([
+    'STT',
+    'ID DỊCH VỤ',
+    'TÊN DỊCH VỤ',
+    'SỐ LƯỢNG',
+    'TỈ LỆ (%)'
+  ])
   expect(sv[1]).toEqual([1, 1, 'Chăm sóc da', 3, 75])
   expect(sv[sv.length - 1]).toEqual(['', '', 'TỔNG', 4, 100])
 
@@ -52,7 +62,10 @@ it('mapSummary: API Summary -> dữ liệu khối tổng quan', () => {
   // 08:00 -> 22:00 (mở rộng vì có ca 21h)
   expect(r.slots[0]).toEqual({ label: '08:00 - 09:00', count: 0 })
   expect(r.slots[1]).toEqual({ label: '09:00 - 10:00', count: 2 })
-  expect(r.slots[r.slots.length - 1]).toEqual({ label: '21:00 - 22:00', count: 1 })
+  expect(r.slots[r.slots.length - 1]).toEqual({
+    label: '21:00 - 22:00',
+    count: 1
+  })
   expect(r.slots).toHaveLength(14)
 })
 

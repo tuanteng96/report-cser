@@ -14,7 +14,14 @@ const fmtQty = v =>
  * Popup TOP bán hàng (mode="qty") / TOP doanh số (mode="money")
  * theo bộ lọc của trang: cơ sở + khoảng ngày. 4 tab: Tất cả · SP, NVL · DV, PP · Thẻ tiền.
  */
-export default function TopSalesModal({ mode, onHide, stockId, stockName, dateStart, dateEnd }) {
+export default function TopSalesModal({
+  mode,
+  onHide,
+  stockId,
+  stockName,
+  dateStart,
+  dateEnd
+}) {
   const show = !!mode
   const cfg = TOP_MODES[mode] || TOP_MODES.qty
   const [tab, setTab] = useState('all')
@@ -32,7 +39,12 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
     let alive = true
     setState({ loading: true, list: [], error: '' })
     reportsApi
-      .getListTopSalesDetail({ StockID: stockId || '', DateStart: from, DateEnd: to, TopType: '' })
+      .getListTopSalesDetail({
+        StockID: stockId || '',
+        DateStart: from,
+        DateEnd: to,
+        TopType: ''
+      })
       .then(({ data }) => {
         if (!alive) return
         if (data?.isRight || (data?.error && !data?.result)) {
@@ -47,7 +59,15 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
         }
         setState({ loading: false, list: data?.result || [], error: '' })
       })
-      .catch(() => alive && setState({ loading: false, list: [], error: 'Không tải được dữ liệu.' }))
+      .catch(
+        () =>
+          alive &&
+          setState({
+            loading: false,
+            list: [],
+            error: 'Không tải được dữ liệu.'
+          })
+      )
     return () => {
       alive = false
     }
@@ -66,7 +86,8 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
     const i = TOP_TABS.findIndex(t => t.key === tab)
     let next = null
     if (e.key === 'ArrowRight') next = TOP_TABS[(i + 1) % TOP_TABS.length]
-    if (e.key === 'ArrowLeft') next = TOP_TABS[(i - 1 + TOP_TABS.length) % TOP_TABS.length]
+    if (e.key === 'ArrowLeft')
+      next = TOP_TABS[(i - 1 + TOP_TABS.length) % TOP_TABS.length]
     if (next) {
       e.preventDefault()
       setTab(next.key)
@@ -94,7 +115,12 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
           </div>
         </div>
       </Modal.Header>
-      <div className="ts-tabs" role="tablist" aria-label="Loại mặt hàng" onKeyDown={onTabKey}>
+      <div
+        className="ts-tabs"
+        role="tablist"
+        aria-label="Loại mặt hàng"
+        onKeyDown={onTabKey}
+      >
         {TOP_TABS.map(t => (
           <button
             key={t.key}
@@ -108,7 +134,9 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
             onClick={() => setTab(t.key)}
           >
             {t.label}
-            {!state.loading && <span className="ts-count">{counts[t.key] || 0}</span>}
+            {!state.loading && (
+              <span className="ts-count">{counts[t.key] || 0}</span>
+            )}
           </button>
         ))}
       </div>
@@ -125,7 +153,9 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
             </div>
           )}
           {!state.loading && !state.error && !rows.length && (
-            <div className="ts-empty">Không có mặt hàng nào trong khoảng ngày này.</div>
+            <div className="ts-empty">
+              Không có mặt hàng nào trong khoảng ngày này.
+            </div>
           )}
           {!state.loading && !state.error && rows.length > 0 && (
             <>
@@ -142,10 +172,16 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
                       #
                     </th>
                     <th scope="col">Tên mặt hàng</th>
-                    <th scope="col" className={`ts-r ${mode === 'qty' ? 'is-sort' : ''}`}>
+                    <th
+                      scope="col"
+                      className={`ts-r ${mode === 'qty' ? 'is-sort' : ''}`}
+                    >
                       SL
                     </th>
-                    <th scope="col" className={`ts-r ${mode === 'money' ? 'is-sort' : ''}`}>
+                    <th
+                      scope="col"
+                      className={`ts-r ${mode === 'money' ? 'is-sort' : ''}`}
+                    >
                       Doanh số
                     </th>
                   </tr>
@@ -153,31 +189,47 @@ export default function TopSalesModal({ mode, onHide, stockId, stockName, dateSt
                 <tbody>
                   {rows.map((r, i) => {
                     const v = Number(r[cfg.sortKey]) || 0
-                    const w = maxVal > 0 ? Math.max(2, Math.round((v / maxVal) * 100)) : 0
+                    const w =
+                      maxVal > 0
+                        ? Math.max(2, Math.round((v / maxVal) * 100))
+                        : 0
                     return (
                       <tr key={`${r.ProdTitle}-${i}`}>
                         <td className="ts-c">
-                          <span className={`ts-rank ${i < 3 ? `is-top is-top${i + 1}` : ''}`}>
+                          <span
+                            className={`ts-rank ${
+                              i < 3 ? `is-top is-top${i + 1}` : ''
+                            }`}
+                          >
                             {i + 1}
                           </span>
                         </td>
                         <td>
                           <div className="ts-name">
                             {r.ProdTitle}
-                            {current.format === null && FORMAT_LABEL[r.Format] && (
-                              <span className={`ts-badge f${r.Format}`}>
-                                {FORMAT_LABEL[r.Format]}
-                              </span>
-                            )}
+                            {current.format === null &&
+                              FORMAT_LABEL[r.Format] && (
+                                <span className={`ts-badge f${r.Format}`}>
+                                  {FORMAT_LABEL[r.Format]}
+                                </span>
+                              )}
                           </div>
                           <div className="ts-bar" aria-hidden="true">
                             <i style={{ width: `${w}%` }} />
                           </div>
                         </td>
-                        <td className={`ts-r ts-num ${mode === 'qty' ? 'is-sort' : ''}`}>
+                        <td
+                          className={`ts-r ts-num ${
+                            mode === 'qty' ? 'is-sort' : ''
+                          }`}
+                        >
                           {fmtQty(r.SumQTy)}
                         </td>
-                        <td className={`ts-r ts-num ${mode === 'money' ? 'is-sort' : ''}`}>
+                        <td
+                          className={`ts-r ts-num ${
+                            mode === 'money' ? 'is-sort' : ''
+                          }`}
+                        >
                           {PriceHelper.formatVND(r.SumTopay)}
                         </td>
                       </tr>
