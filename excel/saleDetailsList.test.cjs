@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 const test = require('node:test')
+const moment = require('moment')
 
 const root = path.join(__dirname, '..')
 const component = fs.readFileSync(
@@ -27,11 +28,23 @@ for (const file of ['excel/index.js', 'public/index.js']) {
     const loading = []
     const alerts = []
     const written = []
+    const layout = {}
     const chain = new Proxy({}, { get: () => () => chain })
     const sheet = new Proxy(
       {
-        setArray: (_, __, rows) =>
+        setArray: (row, column, rows) => {
+          layout.tableStart = [row, column]
           written.push(JSON.parse(JSON.stringify(rows)))
+        },
+        addSpan: (...span) => {
+          layout.titleSpan = span
+        },
+        setColumnWidth: (column, width) => {
+          layout.sttWidth = [column, width]
+        },
+        rowFilter: filter => {
+          layout.filterRange = filter.range
+        }
       },
       { get: (target, key) => target[key] || (() => chain) }
     )
@@ -45,6 +58,7 @@ for (const file of ['excel/index.js', 'public/index.js']) {
     const item = {
       ID: 11,
       StockID: '7',
+      CreateDate: '2026-11-29T14:25:00',
       OrderID: 31,
       SenderPhone: '0900012345',
       ProdCode: '001',
@@ -63,16 +77,31 @@ for (const file of ['excel/index.js', 'public/index.js']) {
       TagOrder: 'Tại quầy'
     }
     const context = vm.createContext({
-      window: { top: { Info: { Stocks: [{ ID: 7, Title: 'Cơ sở A' }] } } },
+      window: { top: {} },
       document: { createElement: () => ({}), head: { appendChild() {} } },
       GC: {
         Spread: {
-          Sheets: { Range: class {}, Filter: { HideRowFilter: class {} } }
+          Sheets: {
+            Range: class {
+              constructor(...bounds) {
+                this.bounds = bounds
+              }
+            },
+            Filter: {
+              HideRowFilter: class {
+                constructor(range) {
+                  this.range = range.bounds
+                }
+              }
+            }
+          }
         }
       },
       console: { log() {} },
       View: 0,
       filters,
+      moment,
+      StockName: 'Cơ sở A',
       salesProductParams: {
         StockID: 7,
         Pi: 2,
@@ -102,7 +131,10 @@ for (const file of ['excel/index.js', 'public/index.js']) {
     })
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context)
     context.dataToExcel = (fileName, write, done) => {
-      assert.match(fileName, /2026-11-01-2026-11-30.*\.xlsx$/)
+      assert.equal(
+        fileName,
+        'ban-hang-sp-dv-ban-ra-2026-11-01-2026-11-30-Cơ sở A.xlsx'
+      )
       write(sheet, workbook)
       done()
     }
@@ -124,12 +156,17 @@ for (const file of ['excel/index.js', 'public/index.js']) {
     assert.equal(alerts.length, 0)
     assert.equal(written.length, 1)
     const [header, first, second] = written[0]
+    assert.deepEqual(layout.tableStart, [1, 0])
+    assert.deepEqual(layout.filterRange, [2, 0, 2, header.length])
+    assert.deepEqual(layout.titleSpan, [0, 0, 1, header.length])
+    assert.deepEqual(layout.sttWidth, [0, 64])
     assert.equal(first.length, header.length)
     assert.equal(second.length, header.length)
     assert.deepEqual([first[0], first[1], second[0], second[1]], [1, 11, 2, 12])
     for (const [column, value] of Object.entries({
       'Cơ sở': 'Cơ sở A',
       'Mã cơ sở': 'CS-A',
+      'Ngày': '14:25 29/11/2026',
       'Số điện thoại': '0900012345',
       'Mã mặt hàng': '001',
       'Thành tiền': 200,

@@ -2045,21 +2045,27 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
             if (Data.param.Body.ShowsType == '4') {
                 const { Body } = Data.param;
                 const title = "Sản phẩm dịch vụ bán ra theo danh sách";
-                const rows = exportSalesProductDetails(Data.result, Data.GlobalConfig?.Admin);
+                const stockName = (Data.StockName ?? getStockName(Body.StockID)).replaceAll(".", " ");
+                const rows = exportSalesProductDetails(Data.result, Data.GlobalConfig?.Admin, Data.formatDate);
                 dataToExcel(
-                    `ban-hang-sp-dv-ban-ra-${Body.DateStart}-${Body.DateEnd}-${getStockName(Body.StockID)}.xlsx`,
+                    `ban-hang-sp-dv-ban-ra-${Body.DateStart}-${Body.DateEnd}-${stockName}.xlsx`,
                     (sheet, workbook) => {
                         workbook.suspendPaint();
                         workbook.suspendEvent();
                         const columns = rows[0].length;
-                        sheet.setArray(2, 0, rows);
+                        const headerRow = 1;
+                        sheet.addSpan(0, 0, 1, columns);
                         sheet.getCell(0, 0).value(title).font("18pt Arial");
-                        sheet.getRange(2, 0, 1, columns).font("12pt Arial").backColor("#E7E9EB");
-                        sheet.rowFilter(new GC.Spread.Sheets.Filter.HideRowFilter(
-                            new GC.Spread.Sheets.Range(2, 0, rows.length, columns)
-                        ));
-                        sheet.autoFitRow(0);
-                        for (let column = 0; column < columns; column++) {
+                        sheet.setArray(headerRow, 0, rows);
+                        sheet.getRange(headerRow, 0, 1, columns).font("12pt Arial").backColor("#E7E9EB");
+                        if (rows.length > 1) {
+                            sheet.rowFilter(new GC.Spread.Sheets.Filter.HideRowFilter(
+                                new GC.Spread.Sheets.Range(headerRow + 1, 0, rows.length - 1, columns)
+                            ));
+                        }
+                        sheet.setRowHeight(0, 32);
+                        sheet.setColumnWidth(0, 64);
+                        for (let column = 1; column < columns; column++) {
                             sheet.autoFitColumn(column);
                         }
                         workbook.resumePaint();
@@ -7311,7 +7317,7 @@ function DOANH_SO_DON_HANG(member, type) {
     };
 }
 
-function exportSalesProductDetails(items, admin = {}) {
+function exportSalesProductDetails(items, admin = {}, formatDate = date => window.top.moment(date).format("HH:mm DD/MM/YYYY")) {
     const types = ["Sản phẩm", "Dịch vụ", "Phụ phí", "Nguyên vật liệu", "Thẻ tiền"];
     const columns = [
         ["STT", (item, index) => index + 1],
@@ -7319,7 +7325,7 @@ function exportSalesProductDetails(items, admin = {}) {
         ["Cơ sở", item => item.StockTitle],
         admin.dinh_dang_ma_don_nhap_xuat_kho && ["Mã cơ sở", item => item.StockCode],
         ["Vùng (Thành phố)", item => item.StockCity],
-        ["Ngày", item => item.CreateDate ? window.top.moment(item.CreateDate).format("HH:mm DD/MM/YYYY") : ""],
+        ["Ngày", item => item.CreateDate ? formatDate(item.CreateDate) : ""],
         ["Mã đơn hàng", item => item.OrderID],
         ["ID khách", item => item.SenderID],
         ["Tên khách hàng", item => item.SenderName],

@@ -823,7 +823,9 @@ function SaleDetails(props) {
                   DateEnd: salesProductParams.BlockTime[1]
                 }
               },
-              GlobalConfig
+              GlobalConfig,
+              StockName,
+              formatDate: date => moment(date).format('HH:mm DD/MM/YYYY')
             },
             hideLoading: () => setLoadingExport(false)
           })
