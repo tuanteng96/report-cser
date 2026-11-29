@@ -2042,6 +2042,33 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
             );
             break;
         case "/ban-hang/sp-dv-ban-ra":
+            if (Data.param.Body.ShowsType == '4') {
+                const { Body } = Data.param;
+                const title = "Sản phẩm dịch vụ bán ra theo danh sách";
+                const rows = exportSalesProductDetails(Data.result, Data.GlobalConfig?.Admin);
+                dataToExcel(
+                    `ban-hang-sp-dv-ban-ra-${Body.DateStart}-${Body.DateEnd}-${getStockName(Body.StockID)}.xlsx`,
+                    (sheet, workbook) => {
+                        workbook.suspendPaint();
+                        workbook.suspendEvent();
+                        const columns = rows[0].length;
+                        sheet.setArray(2, 0, rows);
+                        sheet.getCell(0, 0).value(title).font("18pt Arial");
+                        sheet.getRange(2, 0, 1, columns).font("12pt Arial").backColor("#E7E9EB");
+                        sheet.rowFilter(new GC.Spread.Sheets.Filter.HideRowFilter(
+                            new GC.Spread.Sheets.Range(2, 0, rows.length, columns)
+                        ));
+                        sheet.autoFitRow(0);
+                        for (let column = 0; column < columns; column++) {
+                            sheet.autoFitColumn(column);
+                        }
+                        workbook.resumePaint();
+                        workbook.resumeEvent();
+                    },
+                    hideLoading
+                );
+                break;
+            }
             dataToExcel(
                 `ban-hang-sp-dv-ban-ra-` +
                 Data.param.Body.DateStart +
@@ -7282,6 +7309,48 @@ function DOANH_SO_DON_HANG(member, type) {
         TotalColumn: newExport[0].length,
         Rows: newRows
     };
+}
+
+function exportSalesProductDetails(items, admin = {}) {
+    const types = ["Sản phẩm", "Dịch vụ", "Phụ phí", "Nguyên vật liệu", "Thẻ tiền"];
+    const columns = [
+        ["STT", (item, index) => index + 1],
+        ["ID", item => item.ID],
+        ["Cơ sở", item => item.StockTitle],
+        admin.dinh_dang_ma_don_nhap_xuat_kho && ["Mã cơ sở", item => item.StockCode],
+        ["Vùng (Thành phố)", item => item.StockCity],
+        ["Ngày", item => item.CreateDate ? window.top.moment(item.CreateDate).format("HH:mm DD/MM/YYYY") : ""],
+        ["Mã đơn hàng", item => item.OrderID],
+        ["ID khách", item => item.SenderID],
+        ["Tên khách hàng", item => item.SenderName],
+        ["Số điện thoại", item => String(item.SenderPhone ?? "")],
+        ["ID mặt hàng", item => item.ProdID],
+        ["Mã mặt hàng", item => String(item.ProdCode ?? "")],
+        ["Tên mặt hàng", item => item.ProdTitle],
+        ["Loại", item => types[item.ProdOrService]],
+        ["Nhóm phân loại", item => item.TypeTitle],
+        ["Số lượng", item => item.Qty],
+        ["Nguyên giá", item => item.Price],
+        ["Thành tiền", item => (item.Price ?? 0) * (item.Qty ?? 0)],
+        ["Giảm / tăng giá", item => ((item.Price ?? 0) - (item.PriceOrder ?? 0)) * (item.Qty ?? 0)],
+        ["Sau giảm giá", item => (item.PriceOrder ?? 0) * (item.Qty ?? 0)],
+        ["Mã giảm giá", item => item.VoucherValue],
+        ["Giá sau Voucher", item => (item.ToMoney ?? 0) - (item.VoucherValue ?? 0)],
+        ["Giảm giá cả đơn", item => item.CustomeDiscount == null ? "" :
+            item.CustomeDiscount > 100 ? item.CustomeDiscount : `${item.CustomeDiscount}%`],
+        ["Tổng tiền", item => item.ToPay],
+        ["TM/CK/QT", item => item.CPayedReal],
+        ["Ví / Thẻ tiền", item => item.MPayed],
+        ["Trả hàng / KTT", item => Math.abs((item.CPayed || 0) - (item.CPayedReal || 0))],
+        ["Còn nợ", item => Math.abs((item.ToPay || 0) - Math.abs(item.CPayed || 0) - Math.abs(item.MPayed || 0))],
+        admin.tagorder_show && ["Loại", item => item.IsNewMember === 0 ? "Khách Cũ" : "Khách Mới"],
+        admin.tagorder_show && ["Tags đơn hàng", item => item.TagOrder]
+    ].filter(Boolean);
+
+    return [
+        columns.map(([title]) => title),
+        ...items.map((item, index) => columns.map(([, value]) => value(item, index) ?? ""))
+    ];
 }
 
 function exportProdSaleList(member, ShowX) {

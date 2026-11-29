@@ -24,6 +24,7 @@ import { useQuery } from '@tanstack/react-query'
 import FilterListSales from 'src/components/Filter/FilterListSales'
 import ReactECharts from 'echarts-for-react'
 import ReactTableV7 from 'src/components/Tables/ReactTableV7'
+import Swal from 'sweetalert2'
 
 moment.locale('vi')
 
@@ -631,26 +632,31 @@ function SaleDetails(props) {
     Ps: filters.Ps || 20
   }
 
+  const withStockDetails = item => {
+    const stock = Stocks.find(x => String(x.ID) === String(item.StockID))
+    if (!stock) return item
+
+    let location
+    try {
+      location = stock.DescSEO ? JSON.parse(stock.DescSEO) : null
+    } catch {
+      // Cơ sở cũ có thể lưu mô tả dưới dạng văn bản.
+    }
+    return {
+      ...item,
+      StockTitle: stock.Title,
+      StockCode: stock.TitleSEO || '',
+      StockCity: location?.place?.[0]?.Title ?? item.StockCity
+    }
+  }
+
   const useSalesProduct = useQuery({
     queryKey: ['SalesProductService3', filters],
     queryFn: async () => {
       let rs = await reportsApi.getListSalesDetail2(salesProductParams)
       return {
         ...rs?.data,
-        Items: rs?.data?.Items.map(item => {
-          let obj = { ...item }
-          let Stock = Stocks.find(x => x.ID === item.StockID)
-          if (Stock) {
-            obj.StockTitle = Stock?.Title
-            let newDesc = Stock.DescSEO ? JSON.parse(Stock.DescSEO) : null
-            if (newDesc && newDesc.place && newDesc.place.length > 0) {
-              obj.StockCity = newDesc.place[0].Title
-            }
-
-            obj.StockCode = Stock.TitleSEO || ''
-          }
-          return obj
-        })
+        Items: rs?.data?.Items?.map(withStockDetails)
       }
     },
     keepPreviousData: true,
@@ -782,6 +788,53 @@ function SaleDetails(props) {
   const onExport = async () => {
     setLoadingExport(true)
     if (View === 0) {
+      if (filters.ShowsType === '4') {
+        try {
+          const params = {
+            ...salesProductParams,
+            Ps: Number(useSalesProduct.data?.Total) || salesProductParams.Ps,
+            ShowsType: filters.ShowsType
+          }
+          const getPage = async Pi => {
+            const { data } = await reportsApi.getListSalesDetail2({
+              ...params,
+              Pi
+            })
+            if (!Array.isArray(data?.Items)) {
+              throw new Error('Không nhận được danh sách bán hàng.')
+            }
+            return data
+          }
+          const firstPage = await getPage(1)
+          const items = firstPage.Items.slice()
+          for (let page = 2; page <= firstPage.Pcount; page++) {
+            const nextPage = await getPage(page)
+            items.push(...nextPage.Items)
+          }
+
+          window.EzsExportExcel({
+            Url: '/ban-hang/sp-dv-ban-ra',
+            Data: {
+              result: items.map(withStockDetails),
+              param: {
+                Body: {
+                  ...filters,
+                  DateStart: salesProductParams.BlockTime[0],
+                  DateEnd: salesProductParams.BlockTime[1]
+                }
+              },
+              GlobalConfig
+            },
+            hideLoading: () => setLoadingExport(false)
+          })
+        } catch (error) {
+          console.log(error)
+          setLoadingExport(false)
+          Swal.fire('Không thể xuất Excel', 'Vui lòng thử lại.', 'error')
+        }
+        return
+      }
+
       const newFilters = GeneralNewFilter(
         ArrayHeplers.getFilterExport({ ...filters })
       )
@@ -794,48 +847,6 @@ function SaleDetails(props) {
                 Url: '/ban-hang/sp-dv-ban-ra',
                 Data: {
                   ...data,
-                  param: {
-                    Body: filters
-                  }
-                },
-                hideLoading: () => setLoadingExport(false)
-              })
-          })
-      } else if (filters.ShowsType === '4') {
-        reportsApi
-          .getListSalesDetail2({
-            ...salesProductParams,
-            Pi: 1,
-            Ps: useSalesProduct?.data?.Total,
-            ShowsType: filters.ShowsType
-          })
-          .then(rs => {
-            window?.EzsExportExcel &&
-              window?.EzsExportExcel({
-                Url: '/ban-hang/sp-dv-ban-ra',
-                Data: {
-                  result: rs?.data?.Items
-                    ? rs?.data?.Items?.map(item => {
-                        let obj = { ...item }
-                        let Stock = Stocks.find(x => x.ID === item.StockID)
-                        if (Stock) {
-                          obj.StockTitle = Stock?.Title
-                          let newDesc = Stock.DescSEO
-                            ? JSON.parse(Stock.DescSEO)
-                            : null
-                          if (
-                            newDesc &&
-                            newDesc.place &&
-                            newDesc.place.length > 0
-                          ) {
-                            obj.StockCity = newDesc.place[0].Title
-                          }
-
-                          obj.StockCode = Stock.TitleSEO || ''
-                        }
-                        return obj
-                      })
-                    : [],
                   param: {
                     Body: filters
                   }
