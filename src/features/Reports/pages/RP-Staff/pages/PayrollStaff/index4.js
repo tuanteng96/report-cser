@@ -945,7 +945,7 @@ function PayrollStaff4(props) {
                                   đ/giờ
                                 </div>
                                 <div className="mt-1">
-                                  Số phút ÷ 60 × lương giờ × 2
+                                  Số phút ÷ 60 × lương giờ ÷ 1,5 × 2
                                 </div>
                               </div>
                               {(rowData?.TrackValue?.CTV || []).map(
@@ -986,11 +986,12 @@ function PayrollStaff4(props) {
                                         {PriceHelper.formatVND(
                                           rowData?.LUONG_GIO_TANG_CA_OFF
                                         )}{' '}
-                                        × 2 ={' '}
+                                        ÷ 1,5 × 2 ={' '}
                                         {PriceHelper.formatVND(
-                                          (minutes / 60) *
+                                          (((minutes / 60) *
                                             (rowData?.LUONG_GIO_TANG_CA_OFF ||
-                                              0) *
+                                              0)) /
+                                            1.5) *
                                             2
                                         )}{' '}
                                         đ
