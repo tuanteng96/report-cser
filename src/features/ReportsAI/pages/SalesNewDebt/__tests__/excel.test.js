@@ -72,3 +72,14 @@ it('HTML dự phòng có tiêu đề và thoát ký tự', () => {
   expect(html).toContain('Doanh số &lt;x&gt;')
   expect(html).toContain('&lt;b&gt;')
 })
+
+it('CHI TIẾT: ChiTietJSON dạng mảng (dQuery đã tự đổi) cho kết quả như dạng chuỗi', () => {
+  const asArray = { ...row, ChiTietJSON: JSON.parse(row.ChiTietJSON) }
+  const col = EXCEL_HEAD.indexOf('CHI TIẾT')
+  expect(buildPaymentSheet([asArray], () => '')[1][col]).toBe(
+    buildPaymentSheet([row], () => '')[1][col]
+  )
+  expect(buildPaymentSheet([asArray], () => '')[1][col]).toBe(
+    'NVL 729 - Toner Pro [x2] - 2.000.000\nSon [x1] - 0'
+  )
+})

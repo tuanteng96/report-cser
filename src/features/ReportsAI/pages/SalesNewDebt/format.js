@@ -33,8 +33,11 @@ export const customerText = r =>
 /* Chi tiết đơn – cột ChiTietJSON: [{id, pcode, name, qty, tp}]
    Mới / Khấu trừ: toàn bộ thành phần; Nợ: chỉ thành phần được trả nợ */
 export const orderItems = r => {
+  const v = r?.ChiTietJSON
+  // dQuery (AutoAsJSon) tự đổi chuỗi dạng [..] thành mảng trước khi trả về
+  if (Array.isArray(v)) return v
   try {
-    const list = JSON.parse(r?.ChiTietJSON || '[]')
+    const list = JSON.parse(v || '[]')
     return Array.isArray(list) ? list : []
   } catch (e) {
     return []

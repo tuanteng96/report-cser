@@ -48,7 +48,7 @@ const toInt = (n, fallback) => {
 }
 
 /**
- * Tạo body JSON cho /api/v6/dQuery@BaoCaoThanhToanDonHang từ bộ lọc.
+ * Tạo body JSON cho r23 /ban-hang/bao-cao-thanh-toan-don-hang từ bộ lọc.
  * Ngày a - b -> From = a, To = b (phía SQL tính To đến 23:59 của ngày b).
  * @param visibleStockIds id các cơ sở đang hiển thị, dùng khi không chọn cơ sở nào
  */

@@ -18,7 +18,7 @@ import 'moment/locale/vi'
 
 moment.locale('vi')
 
-// Bán hàng (Bán mới, Thanh toán nợ) — API /api/v6/dQuery@BaoCaoThanhToanDonHang.
+// Bán hàng (Bán mới, Thanh toán nợ) — API r23 /ban-hang/bao-cao-thanh-toan-don-hang (dQuery Report/BaoCaoThanhToanDonHang.sql).
 // Bộ lọc nhân bản từ Bán hàng / Doanh số (Sales). Giao diện theo BaoCaoThanhToan.html.
 function SalesNewDebt(props) {
   const { CrStockID, Stocks } = useSelector(({ auth }) => ({

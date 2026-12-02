@@ -222,6 +222,24 @@ describe('PaymentReport', () => {
     expect(within(dlg).getByText(fmt(2700000))).toBeInTheDocument() // thanh toán
   })
 
+  it('server dQuery trả ChiTietJSON dạng MẢNG (AutoAsJSon) -> bảng + popup vẫn có chi tiết đơn', () => {
+    const rows = ROWS.map(r =>
+      r.OrderID === 65041 ? { ...r, ChiTietJSON: JSON.parse(r.ChiTietJSON) } : r
+    )
+    renderReport({ rows })
+    expect(
+      within(rowOf(65041)).getByText('Liệu trình trị mụn')
+    ).toBeInTheDocument()
+    fireEvent.click(
+      within(rowOf(65041)).getByLabelText('Xem chi tiết đơn 65041', {
+        selector: 'button'
+      })
+    )
+    const dlg = screen.getByRole('dialog')
+    expect(within(dlg).getByText('Liệu trình trị mụn')).toBeInTheDocument()
+    expect(within(dlg).getByText('DV14')).toBeInTheDocument()
+  })
+
   it('không có dữ liệu / đang tải', () => {
     const { rerender } = renderReport({ rows: [], total: 0 })
     expect(

@@ -18,7 +18,7 @@
 
 ## Các trang đã làm (src/features/ReportsAI/pages)
 - **DaysByCustomer** — Báo cáo ngày / Theo khách hàng (`/bao-cao-ngay/theo-khach-hang`). Giao diện theo HTML "Sổ giao dịch" (thẻ khách, đơn trái, cột phụ 320px). Bản lưu cũ: `_backup-v1..v5`. Menu "Khách hàng" gốc đã ẩn.
-- **SalesNewDebt** — Bán hàng (Bán mới, Thanh toán nợ), API `dQuery@BaoCaoThanhToanDonHang`.
+- **SalesNewDebt** — Bán hàng (Bán mới, Thanh toán nợ), API r23 `/ban-hang/bao-cao-thanh-toan-don-hang` (SQL `Api/SQLQuery/Report/BaoCaoThanhToanDonHang.sql`; gọi thẳng dQuery chỉ admin).
 - **DaysStockOverview** — Báo cáo ngày / Tổng quan cơ sở (`/bao-cao-ngay/tong-quan-co-so`), đang làm, chi tiết bên dưới.
 - **CustomerOverview** — Khách hàng / Tổng quan khách hàng (`/khach-hang/tong-quan-khach-hang`, 18/11/2026). Trang cũ `/khach-hang/tong-quan` đổi tên "Danh sách khách hàng"; quyền cơ sở dùng chung (PermissionPathAlias). 8 tab (Tổng quan, Chân dung, Giữ chân, Hành vi, So sánh cơ sở, RFM, App, Gợi ý), mỗi ô có nút i (công thức) và bấm ra popup danh sách khách. Bộ lọc chung có thêm trường `DatePreset` (Kỳ báo cáo: hôm nay … năm nay, tùy chọn) — `src/helpers/DatePresets.js`.
   - API: `/api/v6/dQuery@KH_TQ_*` (TongQuan, XuHuong, ChanDung, GiuChan, HanhVi, SoSanh, RFM, App, DanhSach). Body `{StockIDs:'1,2', From, To}`; DanhSach thêm `Key, Sub, Q, PageIndex, PageSize`.

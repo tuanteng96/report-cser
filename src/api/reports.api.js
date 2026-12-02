@@ -7,11 +7,22 @@ const reportsApi = {
     return http.post(`${SubApi}/bao-cao-ngay/danh-sach`, JSON.stringify(data))
   },
   // data: { StockIDs, From, To, PayType, PageIndex, PageSize } — xem buildSalesPaymentParams
+  // Đi qua r23 (kiểm tra quyền nhóm "Doanh số" + cơ sở): gọi thẳng /api/v6/dQuery chỉ admin (ID 1) được phép.
+  // r23 bọc kết quả { result, param, seconds } -> bóc về dạng cũ { data: [[tổng], [dòng]] }; lỗi/isRight giữ ở ngoài.
   getSalesPayment: data => {
-    return http.post(
-      `/api/v6/dQuery@BaoCaoThanhToanDonHang`,
-      JSON.stringify(data)
-    )
+    return http
+      .post(
+        `${SubApi}/ban-hang/bao-cao-thanh-toan-don-hang`,
+        JSON.stringify(data)
+      )
+      .then(res => {
+        const d = res?.data
+        if (d && !d.error && !d.isRight && d.result !== undefined) {
+          const r = d.result
+          res.data = Array.isArray(r) ? { data: r } : r
+        }
+        return res
+      })
   },
   // Khách hàng / Tổng quan khách hàng: các file dQuery KH_TQ_* (sql/khach-hang-tong-quan)
   // data: { StockIDs: 'id,id', From: 'YYYY-MM-DD', To } (+ Key, Sub, Q, PageIndex, PageSize cho KH_TQ_DanhSach)
