@@ -18,9 +18,10 @@ import FilterListLUONG from 'src/components/Filter/FilterListLUONG'
 
 moment.locale('vi')
 
-const RenderSum = ({ Items, loading }) => {
+const RenderSum = ({ Items, loading, gift = false }) => {
   const columns = useMemo(() => {
-    return [
+    const totalKey = gift ? 'GIFT' : 'Value'
+    const columns = [
       {
         key: 'index',
         title: 'STT',
@@ -52,8 +53,11 @@ const RenderSum = ({ Items, loading }) => {
         mobileOptions: {
           visible: true
         }
-      },
-      {
+      }
+    ]
+
+    if (!gift) {
+      columns.push({
         key: 'TourSalaryRatio',
         title: 'Hệ số dịch vụ',
         dataKey: 'TourSalaryRatio',
@@ -62,30 +66,34 @@ const RenderSum = ({ Items, loading }) => {
         mobileOptions: {
           visible: true
         }
-      },
-      {
-        key: 'Value',
-        title: 'Tổng lương',
-        dataKey: 'Value',
-        cellRenderer: ({ rowData }) => PriceHelper.formatVND(rowData.Value),
-        width: 180,
-        sortable: false,
-        mobileOptions: {
-          visible: true
-        }
+      })
+    }
+
+    columns.push({
+      key: totalKey,
+      title: gift ? 'GIFT' : 'Tổng lương',
+      dataKey: totalKey,
+      cellRenderer: ({ rowData }) => PriceHelper.formatVND(rowData[totalKey]),
+      width: 180,
+      sortable: false,
+      mobileOptions: {
+        visible: true
       }
-    ]
-  }, [])
+    })
+
+    return columns
+  }, [gift])
 
   return (
     <div className="bg-white rounded mt-15px">
-      <div className="border-gray-200 px-20px py-15px border-bottom d-flex align-items-center justify-content-between">
-        <div className="fw-500 font-size-lg">Danh sách nhân viên lương ca</div>
-        <div className="d-flex"></div>
+      <div className="border-gray-200 px-20px py-15px border-bottom">
+        <h2 className="m-0 fw-500 font-size-lg">
+          {gift ? 'Danh sách nhân viên gift' : 'Danh sách nhân viên lương ca'}
+        </h2>
       </div>
       <div className="p-20px">
         <ReactTableV7
-          rowKey="ID"
+          rowKey="UserID"
           columns={columns}
           data={Items}
           loading={loading}
@@ -1012,7 +1020,10 @@ function SalaryServices(props) {
         />
       </div>
       {filters.ShowsX === '3' && (
-        <RenderSum Items={Total?.sum || []} loading={loading} />
+        <>
+          <RenderSum Items={Total?.sum || []} loading={loading} />
+          <RenderSum Items={Total?.sum || []} loading={loading} gift />
+        </>
       )}
     </div>
   )

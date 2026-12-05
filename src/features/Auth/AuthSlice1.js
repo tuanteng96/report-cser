@@ -493,7 +493,7 @@ if (DevHelpers.isDevelopment()) {
         IsPublic: 1
       },
       {
-        ID: 12649,
+        ID: 12775,
         Title: 'Vincom Phan Văn Trị',
         Lat: 0,
         Lng: 0,
@@ -502,7 +502,7 @@ if (DevHelpers.isDevelopment()) {
         IsPublic: 1
       }
     ],
-    CrStockID: 12649,
+    CrStockID: 12775,
     rightsSum: {
       report: {
         IsAllStock: true,
@@ -1023,7 +1023,7 @@ if (DevHelpers.isDevelopment()) {
     }
   }
   window.token =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJBdXRoMlR5cGUiOiJVc2VyRW50IiwiSUQiOiIxIiwiVG9rZW5JZCI6IjExMjQ2MTAxMDE5MDAwMDEiLCJuYmYiOjE3Njc4NjAwNzMsImV4cCI6MTg1NDI2MDA3MywiaWF0IjoxNzY3ODYwMDczfQ.t0IqEGueTW_MFKmXVOh00di2hz8bV96m4OgQX3aI7pE'
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJBdXRoMlR5cGUiOiJVc2VyRW50IiwiSUQiOiIxIiwiVG9rZW5JZCI6IjEyMjk0MTAyMTE3MDA5OTYiLCJuYmYiOjE3OTQxNTY1MDgsImV4cCI6MTg4MDU1NjUwOCwiaWF0IjoxNzk0MTU2NTA4fQ.FpIjaTY1J-Y7oABUBcgqAOkofGiTfpcmo7aK9gA2kIE'
 }
 const Auth = createSlice({
   name: 'auth',
