@@ -15,6 +15,8 @@ import { PermissionHelpers } from 'src/helpers/PermissionHelpers'
 
 moment.locale('vi')
 
+const NGAY_CONG_CHUAN = 27
+
 const OverlayHH = ({ rowData, filters }) => {
   const [show, setShow] = useState(false)
   const [values, setValues] = useState(null)
@@ -286,6 +288,10 @@ const OverlayLCS = ({ rowData, filters }) => {
       })
   }
 
+  const LUONG_NGAY_CONG = rowData.LUONG_CB / NGAY_CONG_CHUAN
+  const getLuongNgayCongDaLamTron = qty =>
+    qty > 0 ? Math.floor(LUONG_NGAY_CONG * qty) / qty : 0
+
   return (
     <OverlayTrigger
       rootClose
@@ -323,9 +329,12 @@ const OverlayLCS = ({ rowData, filters }) => {
                           : item.StockTitle}
                       </span>
                       <span>
-                        {PriceHelper.formatVNDPositive(
+                        {/* {PriceHelper.formatVNDPositive(
                           (item?.Qty / (item?.Qty + 1)) *
                             rowData?.TONG_LUONG_CHAM_CONG
+                        )} */}
+                        {PriceHelper.formatVNDPositive(
+                          item?.Qty * getLuongNgayCongDaLamTron(item?.Qty)
                         )}
                       </span>
                     </div>
@@ -609,7 +618,7 @@ function PayrollStaff3(props) {
             newObj['TONG_LUONG_CHAM_CONG'] =
               Math.floor(
                 ((newObj['LUONG_DONG_BH'] + newObj['LUONG_THEO_NANG_LUC_KPI']) /
-                  27) *
+                  NGAY_CONG_CHUAN) *
                   item?.TrackValue?.WorkQty
               ) || 0
 

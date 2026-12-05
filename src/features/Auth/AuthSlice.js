@@ -9,7 +9,7 @@ if (DevHelpers.isDevelopment()) {
     },
     Groups: [
       {
-        Title: '12775.order'
+        Title: '11446.order'
       },
       {
         Title: 'Administrator'
@@ -21,7 +21,7 @@ if (DevHelpers.isDevelopment()) {
     // Danh sách cơ sở thật trên cserbeauty.com mà tài khoản dev được xem (cập nhật 14/11/2026)
     Stocks: [
       { ID: 778, Title: 'Quản lý cơ sở' },
-      { ID: 12775, Title: 'Cơ sở Hà Nội' },
+      { ID: 11446, Title: 'Cơ sở Hà Nội' },
       { ID: 12747, Title: 'Cơ sở Hồ chí minh' },
       { ID: 12752, Title: 'Cơ sở Đà Nẵng' },
       { ID: 12755, Title: 'Cơ sở Hạ Long' },
@@ -36,13 +36,13 @@ if (DevHelpers.isDevelopment()) {
       { ID: 12764, Title: 'Cơ sở Vũng Tàu' },
       { ID: 12768, Title: 'Báo cáo ngày' }
     ],
-    CrStockID: 12775,
+    CrStockID: 11446,
     rightsSum: {
       report: {
         IsAllStock: true,
         hasRight: true,
         stocks: [
-          { ID: 12775, Title: 'Cơ sở Hà Nội' },
+          { ID: 11446, Title: 'Cơ sở Hà Nội' },
           { ID: 12747, Title: 'Cơ sở Hồ chí minh' },
           { ID: 12752, Title: 'Cơ sở Đà Nẵng' },
           { ID: 12755, Title: 'Cơ sở Hạ Long' },
@@ -460,7 +460,7 @@ if (DevHelpers.isDevelopment()) {
               text: 'Báo cáo',
               stocksList: [
                 {
-                  ID: 12775,
+                  ID: 11446,
                   Title: 'Cser Hà Nội'
                 },
                 {
@@ -468,7 +468,7 @@ if (DevHelpers.isDevelopment()) {
                   Title: 'Cser HCM'
                 },
                 {
-                  ID: 12775,
+                  ID: 11446,
                   Title: 'CS tổng hợp'
                 }
               ],
@@ -479,7 +479,7 @@ if (DevHelpers.isDevelopment()) {
                     items: [
                       {
                         text: 'Tổng quan',
-                        stocks: '12775',
+                        stocks: '11446',
                         jdata: {
                           paths: ['/bao-cao-ngay/danh-sach'],
                           url: '/bao-cao-ngay/tong-quan'
@@ -487,7 +487,7 @@ if (DevHelpers.isDevelopment()) {
                       },
                       {
                         text: 'Khách hàng',
-                        stocks: '12775',
+                        stocks: '11446',
                         jdata: {
                           paths: ['/khach-hang/chi-tiet-ngay'],
                           url: '/bao-cao-ngay/khach-hang'
@@ -507,7 +507,7 @@ if (DevHelpers.isDevelopment()) {
                           ],
                           url: '/ban-hang/doanh-so'
                         },
-                        stocks: '12775,12775'
+                        stocks: '11446,11446'
                       },
                       {
                         text: 'Sản phẩm - dịch vụ bán ra',
@@ -518,7 +518,7 @@ if (DevHelpers.isDevelopment()) {
                           ],
                           url: '/ban-hang/sp-dv-ban-ra'
                         },
-                        stocks: '12775,12775'
+                        stocks: '11446,11446'
                       }
                     ]
                   }
@@ -537,7 +537,7 @@ if (DevHelpers.isDevelopment()) {
                   name: 'adminTools_byStock',
                   IsAllStock: false,
                   hasRight: true,
-                  stocksList: [{ ID: 12775 }, { ID: 12775 }]
+                  stocksList: [{ ID: 11446 }, { ID: 11446 }]
                 }
               ]
             }
@@ -553,7 +553,7 @@ if (DevHelpers.isDevelopment()) {
                   name: 'xuat_nhap_diem',
                   IsAllStock: true,
                   hasRight: true,
-                  stocksList: [{ ID: 12775 }, { ID: 12709 }]
+                  stocksList: [{ ID: 11446 }, { ID: 12709 }]
                 }
               ]
             }
@@ -563,7 +563,7 @@ if (DevHelpers.isDevelopment()) {
     }
   }
   window.token =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJBdXRoMlR5cGUiOiJVc2VyRW50IiwiSUQiOiIxIiwiVG9rZW5JZCI6IjEyMjk0MTAyMTE3MDA5OTYiLCJuYmYiOjE3OTQxNTY1MDgsImV4cCI6MTg4MDU1NjUwOCwiaWF0IjoxNzk0MTU2NTA4fQ.FpIjaTY1J-Y7oABUBcgqAOkofGiTfpcmo7aK9gA2kIE'
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJBdXRoMlR5cGUiOiJVc2VyRW50IiwiSUQiOiIxIiwiVG9rZW5JZCI6IjExMzM1MDI0NzI2MDAwMjQiLCJuYmYiOjE3ODY0MzMyOTQsImV4cCI6MTg3MjgzMzI5NCwiaWF0IjoxNzg2NDMzMjk0fQ.RebA7TnoSK-VWd_a72f1KT3a_em0JGfpeEUyK8OjMn4'
 }
 const Auth = createSlice({
   name: 'auth',
