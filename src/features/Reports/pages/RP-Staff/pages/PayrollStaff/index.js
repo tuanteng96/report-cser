@@ -163,6 +163,16 @@ const OverlayLCS = ({
         setLoading(false)
       })
   }
+  let NGAY_CONG = rowData?.TrackValue?.Config?.Values?.NGAY_CONG || 0
+  if (!NGAY_CONG) {
+    NGAY_CONG =
+      moment(filters.Mon).daysInMonth() -
+      (rowData?.TrackValue?.Config?.Values?.NGAY_NGHI || 0)
+  }
+
+  const LUONG_NGAY_CONG = rowData?.TrackValue?.Config?.Values?.LUONG / NGAY_CONG
+  const getLuongNgayCongDaLamTron = qty =>
+    qty > 0 ? Math.floor(LUONG_NGAY_CONG * qty) / qty : 0
 
   return (
     <OverlayTrigger
@@ -173,7 +183,7 @@ const OverlayLCS = ({
       overlay={
         <Popover id={`popover-positioned-top` + rowData?.Staff.ID}>
           <Popover.Header className="py-10px text-uppercase fw-600" as="h3">
-            Lương chính sách - {rowData?.Staff.FullName}
+            Tổng lương chấm công - {rowData?.Staff.FullName}
           </Popover.Header>
           <Popover.Body
             className="p-0"
@@ -200,7 +210,11 @@ const OverlayLCS = ({
                           ? 'Cơ sở tổng (Công ty)'
                           : item.StockTitle}
                       </span>
-                      <span>{PriceHelper.formatVNDPositive(item.Value)}</span>
+                      <span>
+                        {PriceHelper.formatVNDPositive(
+                          item?.Qty * getLuongNgayCongDaLamTron(item?.Qty)
+                        )}
+                      </span>
                     </div>
                   ))}
               </>
