@@ -4653,7 +4653,8 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
               'ID NHÂN VIÊN',
               'TÊN NHÂN VIÊN',
               'HỆ SỐ DỊCH VỤ',
-              'TỔNG LƯƠNG'
+              'TỔNG LƯƠNG',
+              'GIFT'
             ])
 
             if (Data.result.sum && Data.result.sum.length > 0) {
@@ -4663,7 +4664,8 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
                   item.UserID,
                   item.UserFullName,
                   item.TourSalaryRatio,
-                  item.Value
+                  item.Value,
+                  Number(item.GIFT ?? 0)
                 ])
               }
             }
@@ -4718,6 +4720,7 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
             // format số
             for (let r = 1; r < Sums.length; r++) {
               workbook.getActiveSheet().setFormatter(startRow + r, 4, '#,##0')
+              workbook.getActiveSheet().setFormatter(startRow + r, 5, '#,##0')
             }
 
             // autofit

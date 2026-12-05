@@ -4,6 +4,7 @@ const path = require('node:path')
 const vm = require('node:vm')
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 const source = read('excel/index.js')
+assert.equal(read('public/index.js'), source)
 const ui = read('src/features/Reports/pages/RP-Staff/pages/SalaryServices/index.js')
 const helperStart = source.indexOf('function exportServiceSalaryList(')
 const helper = source.slice(helperStart, source.indexOf('function exportServiceSalaryTIP', helperStart))
@@ -33,7 +34,11 @@ for (const ShowsX of ['1', '3']) {
       Data: { param: { Body: { ShowsX } }, result: {
         Items: empty ? [] : [row, { ...row, ID: 0 }],
         List: empty ? [] : [row, { ...row, OrderServiceID: 0 }],
-        sum: empty ? [] : [{ UserID: 1, UserFullName: 'A', TourSalaryRatio: 1.5, Value: 1200 }]
+        sum: empty ? [] : [
+          { UserID: 1, UserFullName: 'A', TourSalaryRatio: 1.5, Value: 1200, GIFT: '250' },
+          { UserID: 2, UserFullName: 'B', TourSalaryRatio: 1, Value: 400, GIFT: 0 },
+          { UserID: 3, UserFullName: 'C', TourSalaryRatio: 1, Value: 300 }
+        ]
       } },
       Url: '/nhan-vien/luong-ca-dich-vu', getStockName: () => 'S',
       window: { top: { moment: () => ({ format: format => format }) } },
@@ -56,6 +61,12 @@ for (const ShowsX of ['1', '3']) {
     assert.deepEqual(Array.from(tables[0][0]), titles)
     assert.deepEqual(filterRange, [3, 0, empty ? 1 : 2, titles.length])
     assert(finished)
+    assert.equal(tables.length, ShowsX === '3' ? 2 : 1)
+    if (ShowsX === '3') {
+      const summary = ui.slice(ui.indexOf('const summaryColumns'), ui.indexOf('const RenderSum'))
+      const summaryTitles = [...summary.matchAll(/title: '([^']+)'/g)].map(match => match[1].toUpperCase())
+      assert.deepEqual(Array.from(tables[1][0]), summaryTitles)
+    }
     if (!empty) {
       if (ShowsX === '1') {
         assert.deepEqual(Array.from(tables[0][1]), [1, 'A, B', 1200, 'HH:mm DD-MM-YYYY', 'C', '0123', 'Gốc', 'Thẻ', 11, 22, 300, 'X, Y', 'S'])
@@ -67,8 +78,10 @@ for (const ShowsX of ['1', '3']) {
         assert.equal(tables[0][2][6], '')
         assert.equal(tables[0][2][7], '')
         assert.equal(tables[0][2][9], 'Lớp Yoga')
-        assert.deepEqual(Array.from(tables[1][1]), [1, 1, 'A', 1.5, 1200])
-        assert.equal(tables[1][0][3], 'HỆ SỐ DỊCH VỤ')
+        assert.deepEqual(Array.from(tables[1][1]), [1, 1, 'A', 1.5, 1200, 250])
+        assert.equal(tables[1][2][5], 0)
+        assert.equal(tables[1][3][5], 0)
+        assert.deepEqual(formats.filter(([r]) => r === 9).map(([, c]) => c), [4, 5])
       }
       assert(formats.every(([, , format]) => format === '#,##0'))
       assert.deepEqual(formats.filter(([r]) => r === 3).map(([, c]) => c), ShowsX === '1' ? [2, 10] : [5, 6, 7])

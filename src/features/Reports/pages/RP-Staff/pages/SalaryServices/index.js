@@ -18,83 +18,85 @@ import FilterListLUONG from 'src/components/Filter/FilterListLUONG'
 
 moment.locale('vi')
 
-const RenderSum = ({ Items, loading, gift = false }) => {
-  const columns = useMemo(() => {
-    const totalKey = gift ? 'GIFT' : 'Value'
-    const columns = [
-      {
-        key: 'index',
-        title: 'STT',
-        dataKey: 'index',
-        cellRenderer: ({ rowIndex }) => rowIndex + 1,
-        width: 60,
-        sortable: false,
-        align: 'center',
-        mobileOptions: {
-          visible: true
-        }
-      },
-      {
-        key: 'UserID',
-        title: 'ID Nhân viên',
-        dataKey: 'UserID',
-        width: 150,
-        sortable: false,
-        mobileOptions: {
-          visible: true
-        }
-      },
-      {
-        key: 'UserFullName',
-        title: 'Tên nhân viên',
-        dataKey: 'UserFullName',
-        width: 300,
-        sortable: false,
-        mobileOptions: {
-          visible: true
-        }
-      }
-    ]
-
-    if (!gift) {
-      columns.push({
-        key: 'TourSalaryRatio',
-        title: 'Hệ số dịch vụ',
-        dataKey: 'TourSalaryRatio',
-        width: 180,
-        sortable: false,
-        mobileOptions: {
-          visible: true
-        }
-      })
+const summaryColumns = [
+  {
+    key: 'index',
+    title: 'STT',
+    dataKey: 'index',
+    cellRenderer: ({ rowIndex }) => rowIndex + 1,
+    width: 60,
+    sortable: false,
+    align: 'center',
+    mobileOptions: {
+      visible: true
     }
+  },
+  {
+    key: 'UserID',
+    title: 'ID Nhân viên',
+    dataKey: 'UserID',
+    width: 150,
+    sortable: false,
+    mobileOptions: {
+      visible: true
+    }
+  },
+  {
+    key: 'UserFullName',
+    title: 'Tên nhân viên',
+    dataKey: 'UserFullName',
+    width: 300,
+    sortable: false,
+    mobileOptions: {
+      visible: true
+    }
+  },
+  {
+    key: 'TourSalaryRatio',
+    title: 'Hệ số dịch vụ',
+    dataKey: 'TourSalaryRatio',
+    width: 180,
+    sortable: false,
+    mobileOptions: {
+      visible: true
+    }
+  },
+  {
+    key: 'Value',
+    title: 'Tổng lương',
+    dataKey: 'Value',
+    cellRenderer: ({ rowData }) => PriceHelper.formatVND(rowData.Value),
+    width: 180,
+    sortable: false,
+    mobileOptions: {
+      visible: true
+    }
+  },
+  {
+    key: 'GIFT',
+    title: 'GIFT',
+    dataKey: 'GIFT',
+    cellRenderer: ({ rowData }) => PriceHelper.formatVND(rowData.GIFT),
+    width: 180,
+    sortable: false,
+    mobileOptions: {
+      visible: true
+    }
+  }
+]
 
-    columns.push({
-      key: totalKey,
-      title: gift ? 'GIFT' : 'Tổng lương',
-      dataKey: totalKey,
-      cellRenderer: ({ rowData }) => PriceHelper.formatVND(rowData[totalKey]),
-      width: 180,
-      sortable: false,
-      mobileOptions: {
-        visible: true
-      }
-    })
-
-    return columns
-  }, [gift])
-
+const RenderSum = ({ Items, loading }) => {
   return (
     <div className="bg-white rounded mt-15px">
       <div className="border-gray-200 px-20px py-15px border-bottom">
         <h2 className="m-0 fw-500 font-size-lg">
-          {gift ? 'Danh sách nhân viên gift' : 'Danh sách nhân viên lương ca'}
+          Danh sách nhân viên lương ca
         </h2>
       </div>
       <div className="p-20px">
         <ReactTableV7
           rowKey="UserID"
-          columns={columns}
+          columns={summaryColumns}
           data={Items}
           loading={loading}
         />
@@ -1020,10 +1022,7 @@ function SalaryServices(props) {
         />
       </div>
       {filters.ShowsX === '3' && (
-        <>
-          <RenderSum Items={Total?.sum || []} loading={loading} />
-          <RenderSum Items={Total?.sum || []} loading={loading} gift />
-        </>
+        <RenderSum Items={Total?.sum || []} loading={loading} />
       )}
     </div>
   )
