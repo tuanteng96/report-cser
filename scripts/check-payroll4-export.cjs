@@ -12,7 +12,7 @@ const fields = [
   'NGAY_CONG_THANG', 'LUONG_NGAY_CONG', 'LUONG_CB', 'PHU_CAP_THANG',
   'DI_MUON_VE_SOM', 'DI_SOM_VE_MUON', 'TANG_CA_OFF', 'TANG_CA_LE',
   'NGHI_TRU_LUONG', 'NGHI_TRU_LUONG_NOT_PHEP', 'LUONG_TOUR',
-  'THUONG_DOANH_SO', 'THUONG_KHAC', 'PHAT_KHAC', 'TONG_THU_NHAP',
+  'THUONG_HIEU_SUAT', 'THUONG_DOANH_SO', 'THUONG_KHAC', 'PHAT_KHAC', 'TONG_THU_NHAP',
   'LUONG_BHXH', 'TIEN_TRA_BHXH', 'THUC_NHAN', 'GIAM_TRU_GIA_CANH',
   'LUONG_CHIU_THUE_TNCN', 'THUE_TNCN', 'TONG_LUONG_THUC_NHAN',
   'TAM_UNG', 'CON_LAI'
@@ -22,7 +22,7 @@ const employee = {
   BANGLUONGBC: { DiemQL: [{ StockTitle: 'Cơ sở A' }, { StockTitle: 'Cơ sở B' }] },
   LICH_NGHI_CO_DINH: 4,
   NGAY_NGHI_CO_DINH: 'Chủ nhật',
-  ...Object.fromEntries(fields.map((field, i) => [field, i === 23 ? -500 : i + 10]))
+  ...Object.fromEntries(fields.map((field, i) => [field, field === 'CON_LAI' ? -500 : i + 10]))
 }
 
 for (const Data of [[employee, {}], []]) {
@@ -55,8 +55,9 @@ for (const Data of [[employee, {}], []]) {
     } } }
   })
   assert.equal(rows.length, Data.length + 1)
-  assert.equal(rows[0].length, 30)
-  assert.deepEqual(filterRange, [3, 0, Math.max(Data.length, 1), 30])
+  assert.equal(rows[0].length, 31)
+  assert.deepEqual(Array.from(rows[0].slice(16, 19)), ['LƯƠNG TOUR', 'THƯỞNG', 'THƯỞNG DOANH SỐ'])
+  assert.deepEqual(filterRange, [3, 0, Math.max(Data.length, 1), 31])
   assert.equal(numberFormat, '#,##0')
   assert(loadingFinished)
   if (Data.length) {
@@ -67,4 +68,4 @@ for (const Data of [[employee, {}], []]) {
     assert.deepEqual(Array.from(rows[2]), [2, '', '', '', 'Chưa xác định', '0', ...fields.map(() => 0)])
   }
 }
-console.log('PASS: payroll-4 exports 30 matching columns, numeric amounts, defaults, and all filter rows.')
+console.log('PASS: payroll-4 exports 31 matching columns, numeric amounts, defaults, and all filter rows.')

@@ -400,6 +400,11 @@ function PayrollStaff4(props) {
               Name: 'LUONG'
             })
 
+            newObj['THUONG_HIEU_SUAT'] = getValueByName({
+              Items: item?.SETTINGS?.Settings,
+              Name: 'THUONG_HIEU_SUAT'
+            })
+
             let NGAY_CONG = getValueByName({
               Items: item?.SETTINGS?.Settings,
               Name: 'NGAY_CONG'
@@ -495,6 +500,7 @@ function PayrollStaff4(props) {
                 (newObj['TANG_CA_OFF'] || 0) +
                 (newObj['TANG_CA_LE'] || 0)) +
               newObj['LUONG_TOUR'] +
+              newObj['THUONG_HIEU_SUAT'] +
               newObj['THUONG_DOANH_SO'] +
               newObj['THUONG_KHAC'] -
               newObj['PHAT_KHAC']
@@ -749,6 +755,13 @@ function PayrollStaff4(props) {
                       className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
                     >
                       Lương Tour
+                    </th>
+                    <th
+                      scope="col"
+                      rowSpan={2}
+                      className="uppercase p-3 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm"
+                    >
+                      Thưởng
                     </th>
                     <th
                       rowSpan={2}
@@ -1096,6 +1109,9 @@ function PayrollStaff4(props) {
 
                         <td className="p-3 bg-white max-w-[180px] min-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                           <OverlayLT rowData={rowData} filters={filters} />
+                        </td>
+                        <td className="p-3 bg-white tabular-nums max-w-[180px] min-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          {PriceHelper.formatVND(rowData?.THUONG_HIEU_SUAT)}
                         </td>
                         <td className="p-3 bg-white max-w-[180px] min-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                           <OverlayTHUONGPHAT
