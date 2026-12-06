@@ -400,6 +400,11 @@ function PayrollStaff4(props) {
               Name: 'LUONG'
             })
 
+            let NGAY_CONG = getValueByName({
+              Items: item?.SETTINGS?.Settings,
+              Name: 'NGAY_CONG'
+            })
+
             newObj['TOI_DA_UNG_LUONG'] = getValueByName({
               Items: item?.SETTINGS?.Settings,
               Name: 'TOI_DA_UNG_LUONG'
@@ -431,9 +436,11 @@ function PayrollStaff4(props) {
               Name: 'NGAY_KY_HOP_DONG'
             })
 
-            newObj['NGAY_CONG_THANG'] =
-              moment(newObj.From, 'YYYY-MM-DD').daysInMonth() -
-              newObj['LICH_NGHI_CO_DINH']
+            // newObj['NGAY_CONG_THANG'] =
+            //   moment(newObj.From, 'YYYY-MM-DD').daysInMonth() -
+            //   newObj['LICH_NGHI_CO_DINH']
+
+            newObj['NGAY_CONG_THANG'] = NGAY_CONG || 26
 
             newObj['LUONG_NGAY_CONG'] = RoundAmount(
               newObj['LUONG_CB'] / newObj['NGAY_CONG_THANG']
