@@ -402,7 +402,7 @@ function PayrollStaff4(props) {
 
             newObj['THUONG_HIEU_SUAT'] = getValueByName({
               Items: item?.SETTINGS?.Settings,
-              Name: 'THUONG_HIEU_SUAT'
+              Name: 'PHU_CAP_TIEN_AN'
             })
 
             let NGAY_CONG = getValueByName({
