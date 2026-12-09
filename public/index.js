@@ -7059,8 +7059,11 @@ window.EzsExportNoFechExcel = function ({
           ]
           Response.push(Head)
 
+          const firstNumberColumn = 6
+          const firstMoneyColumn = 7
+
           for (let [i, rowData] of Data.entries()) {
-            Response.push([
+            const row = [
               i + 1,
               safeGet(rowData, 'User.YahooID', ''),
               safeGet(rowData, 'User.FullName', ''),
@@ -7104,7 +7107,14 @@ window.EzsExportNoFechExcel = function ({
               rowData?.TONG_LUONG_THUC_NHAN ?? 0,
               rowData?.TAM_UNG ?? 0,
               rowData?.CON_LAI ?? 0
-            ])
+            ]
+
+            for (let column = firstNumberColumn; column < row.length; column++) {
+              const value = Number(row[column] || 0)
+              row[column] = Number.isFinite(value) ? value : String(value)
+            }
+
+            Response.push(row)
           }
 
           let TotalRow = Response.length
@@ -7164,11 +7174,31 @@ window.EzsExportNoFechExcel = function ({
           )
           active.rowFilter(new GC.Spread.Sheets.Filter.HideRowFilter(cellrange))
 
-          // Format thưởng
-          active
-            .getRange(3, 6, Data.length, TotalColumn - 6)
-            .formatter('#,##0')
-            .hAlign(GC.Spread.Sheets.HorizontalAlign.right)
+          if (Data.length) {
+            active
+              .getRange(
+                3, firstNumberColumn, Data.length, TotalColumn - firstNumberColumn
+              )
+              .hAlign(GC.Spread.Sheets.HorizontalAlign.right)
+            active
+              .getRange(
+                3, firstMoneyColumn, Data.length, TotalColumn - firstMoneyColumn
+              )
+              .formatter('#,##0')
+
+            for (let row = 1; row < TotalRow; row++) {
+              for (let column = firstMoneyColumn; column < TotalColumn; column++) {
+                const value = Response[row][column]
+                if (!Number.isFinite(value) || Number.isInteger(value)) continue
+
+                const [mantissa, exponent = '0'] = String(value).split('e')
+                const decimals = (mantissa.split('.')[1]?.length || 0) - Number(exponent)
+                active.setFormatter(
+                  row + 2, column, '#,##0.' + '0'.repeat(Math.min(decimals, 30))
+                )
+              }
+            }
+          }
 
           // ======================================================
           //       FIX WIDTH CỘT 0 CHO TOÀN BỘ CÁC BẢNG
