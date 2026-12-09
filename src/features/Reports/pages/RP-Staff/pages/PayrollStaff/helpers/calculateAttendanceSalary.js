@@ -132,10 +132,13 @@ export const calculateAttendanceSalary = salary => {
         const checkIn = moment(item.CheckIn)
         const checkOut = moment(item.CheckOut)
 
-        item.HolidayOvertimeValue =
-          (checkOut.diff(checkIn, 'minutes') / 60) *
-          (newObj['LUONG_GIO_TANG_CA_OFF'] || 0) *
-          Ratio
+        const hours = checkOut.diff(checkIn, 'minutes') / 60
+        const hourlySalary = newObj['LUONG_GIO_TANG_CA_OFF'] || 0
+        // Ca CTV đã được tính ở TANG_CA_OFF (hệ số 2 / 1.5),
+        // nên chỉ cộng phần chênh để tổng ca = giờ * lương giờ * Ratio
+        const offAmount = ((hours * hourlySalary) / 1.5) * 2
+
+        item.HolidayOvertimeValue = hours * hourlySalary * Ratio - offAmount
       } else {
         item.HolidayOvertimeValue =
           (WorkTodayValue - WorkTodayValue / Ratio) * newObj['LUONG_NGAY_CONG']
