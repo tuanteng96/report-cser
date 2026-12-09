@@ -129,28 +129,26 @@ export const calculateAttendanceSalary = salary => {
         item?.Info?.WorkToday?.SubTitle?.includes('CTV:') ||
         item?.Info?.WorkToday?.label?.includes('CTV:')
       ) {
-        const checkIn = moment(item.CheckIn)
-        const checkOut = moment(item.CheckOut)
-
-        const hours = checkOut.diff(checkIn, 'minutes') / 60
-        const hourlySalary = newObj['LUONG_GIO_TANG_CA_OFF'] || 0
-        // Ca CTV đã được tính ở TANG_CA_OFF (hệ số 2 / 1.5),
-        // nên chỉ cộng phần chênh để tổng ca = giờ * lương giờ * Ratio
-        const offAmount = ((hours * hourlySalary) / 1.5) * 2
-
-        item.HolidayOvertimeValue = hours * hourlySalary * Ratio - offAmount
+        // const checkIn = moment(item.CheckIn)
+        // const checkOut = moment(item.CheckOut)
+        // const hours = checkOut.diff(checkIn, 'minutes') / 60
+        // const hourlySalary = newObj['LUONG_GIO_TANG_CA_OFF'] || 0
+        // // Ca CTV đã được tính ở TANG_CA_OFF (hệ số 2 / 1.5),
+        // // nên chỉ cộng phần chênh để tổng ca = giờ * lương giờ * Ratio
+        // const offAmount = ((hours * hourlySalary) / 1.5) * 2
+        // item.HolidayOvertimeValue = hours * hourlySalary * Ratio - offAmount
       } else {
         item.HolidayOvertimeValue =
           (WorkTodayValue - WorkTodayValue / Ratio) * newObj['LUONG_NGAY_CONG']
 
-        if (item?.Info?.['DI_SOM']?.Value) {
-          const value = Number(item.Info['DI_SOM'].Value)
-          item.HolidayOvertimeValue += value - value / Ratio
-        }
-        if (item?.Info?.CheckOut?.['VE_MUON']?.Value) {
-          const value = Number(item.Info.CheckOut['VE_MUON'].Value)
-          item.HolidayOvertimeValue += value - value / Ratio
-        }
+        // if (item?.Info?.['DI_SOM']?.Value) {
+        // const value = Number(item.Info['DI_SOM'].Value)
+        // item.HolidayOvertimeValue += value - value / Ratio
+        // }
+        // if (item?.Info?.CheckOut?.['VE_MUON']?.Value) {
+        // const value = Number(item.Info.CheckOut['VE_MUON'].Value)
+        // item.HolidayOvertimeValue += value - value / Ratio
+        // }
       }
 
       newObj['TANG_CA_LE'] += item.HolidayOvertimeValue
