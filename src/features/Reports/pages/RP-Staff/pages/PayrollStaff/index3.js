@@ -530,14 +530,23 @@ function PayrollStaff3(props) {
             })
 
             newObj['LUONG_THEO_NANG_LUC'] =
-              newObj['LUONG_CB'] - newObj['LUONG_DONG_BH']
+              newObj['LUONG_CB'] - (newObj['LUONG_DONG_BH'] || 0)
+
             if (newObj['LUONG_THEO_NANG_LUC'] < 0) {
               newObj['LUONG_THEO_NANG_LUC'] = 0
             }
 
-            let TY_LE_KPI =
-              (item?.BANGLUONGBC?.DOANH_SO_THANG / newObj['CHI_TIEU_THANG']) *
-                100 || 0
+            // let TY_LE_KPI =
+            //   ((item?.BANGLUONGBC?.DOANH_SO_THANG || 0) /
+            //     (newObj['CHI_TIEU_THANG'] || 0)) *
+            //     100 || 0
+
+            const doanhSo = Number(item?.BANGLUONGBC?.DOANH_SO_THANG) || 0
+            const chiTieu = Number(newObj['CHI_TIEU_THANG']) || 1
+
+            let TY_LE_KPI = chiTieu === 0 ? 0 : (doanhSo / chiTieu) * 100
+
+            if (TY_LE_KPI === 0) TY_LE_KPI = 100
 
             if (TY_LE_KPI >= 50) {
               newObj['LUONG_THEO_NANG_LUC_KPI'] =

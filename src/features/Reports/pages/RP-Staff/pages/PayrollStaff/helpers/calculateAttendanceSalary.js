@@ -1,4 +1,3 @@
-import moment from 'moment'
 import { DatetimeHelpers } from 'src/helpers/DatetimeHelpers'
 
 // Công thức tính các khoản chấm công trên phiếu lương cá nhân.
