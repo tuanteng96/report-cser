@@ -13,7 +13,7 @@ const exportCase = source.slice(caseStart, source.indexOf("    case '/nhan-vien/
 const row = {
   ID: 1, OrderServiceID: 21, ID_Buoi_Dv: 22, ClassID: 31,
   Staffs: [{ FullName: 'A' }, { FullName: 'B' }], UserFullName: 'A',
-  LuongCa_PPhi: { Tong_Luong: 1200, DS_DV: [{ ToPay: 50 }, { ToPay: '30' }], DS_PP: [{ Title: 'X', ToPay: 100 }, { Title: 'Y', ToPay: '20' }] },
+  LuongCa_PPhi: { Tong_Luong: 1200, Tong_DV: 950, Tong_PP: 250, DS_DV: [{ ToPay: 50 }, { ToPay: '30' }], DS_PP: [{ Title: 'X', ToPay: 100 }, { Title: 'Y', ToPay: '20' }] },
   Ngay_Lam: 'date', CreateDate: 'date', Member: { FullName: 'C', Phone: '0123', MobilePhone: '0456' },
   DV_Goc: { ProdTitle: 'Gốc' }, The_DV: { CardTitle: 'Thẻ' }, MethodTitle: 'Lớp Yoga',
   Salary: { salaryList: [{ OrderID: 11, StaffID: 1, Value: '500' }, { StaffID: 1, Value: 100 }, { StaffID: 2, Value: 400 }] }, giabuoi: 300, StockName: 'S', Stock: { Title: 'S' },
@@ -73,7 +73,7 @@ for (const ShowsX of ['1', '3']) {
     }
     if (!empty) {
       if (ShowsX === '1') {
-        assert.deepEqual(Array.from(tables[0][1]), [1, 'A, B', 1000, 200, 'HH:mm DD-MM-YYYY', 'C', '0123', 'Gốc', 'Thẻ', 11, 22, 300, 'X, Y', 'S'])
+        assert.deepEqual(Array.from(tables[0][1]), [1, 'A, B', 950, 250, 'HH:mm DD-MM-YYYY', 'C', '0123', 'Gốc', 'Thẻ', 11, 22, 300, 'X, Y', 'S'])
         assert.equal(tables[0][2][8], 'Lớp Yoga')
         assert.equal(tables[0][2][10], 'Lớp (31)')
         assert.equal(tables[0][2][11], '')
@@ -93,8 +93,22 @@ for (const ShowsX of ['1', '3']) {
   }
 }
 const rows = vm.runInNewContext(helper + `exportServiceSalaryList({
-  Items: [{}, { LuongCa_PPhi: { DS_DV: [{}, {}], Tong_DV_Extra: 40 } }]
+  Items: [
+    {},
+    {
+      Salary: { salaryList: [{ Value: 29000 }] },
+      LuongCa_PPhi: { DS_DV: [{ ToPay: 29000 }], Tong_DV: 29000, Tong_PP: 0, DS_PP: [] }
+    },
+    {
+      Salary: { salaryList: [{ Value: 20811 }] },
+      LuongCa_PPhi: {
+        Tong_DV: 20811, Tong_PP: 1500, DS_DV: [{ ToPay: 20811 }],
+        DS_PP: [{ ToPay: 500 }, { ToPay: 1000 }]
+      }
+    }
+  ]
 }, '1')`)
 assert.deepEqual(Array.from(rows[1].slice(2, 4)), [0, 0])
-assert.deepEqual(Array.from(rows[2].slice(2, 4)), [0, 40])
+assert.deepEqual(Array.from(rows[2].slice(2, 4)), [29000, 0])
+assert.deepEqual(Array.from(rows[3].slice(2, 4)), [20811, 1500])
 console.log('PASS service salary split, service/class rows, totals, formats and filters')

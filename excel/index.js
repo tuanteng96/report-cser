@@ -10589,26 +10589,13 @@ function exportServiceSalaryList(member, ShowsX) {
     'CƠ SỞ'
   ]
   const newExport = [HeadTable]
-  const sumToPay = (sum, row) => sum + Number(row.ToPay || 0)
   for (const [index, item] of (member.Items || []).entries()) {
-    const salaryList = item.Salary?.salaryList || []
     const fees = item.LuongCa_PPhi
-    const services = fees?.DS_DV || []
-    const surcharges = fees?.DS_PP || []
-    const salary = salaryList.reduce(
-      (sum, row) => sum + Number(row.Value || 0),
-      0
-    )
-    // Some service lists only provide titles and a single total for the row.
-    const serviceFees = services.length && services.every(row => row.ToPay == null)
-      ? Number(fees.Tong_DV || fees.Tong_DV_Extra || 0)
-      : services.reduce(sumToPay, 0)
-
     newExport.push([
       index + 1,
       (item.Staffs || []).map(staff => staff.FullName).join(', '),
-      salary,
-      serviceFees + surcharges.reduce(sumToPay, 0),
+      fees?.Tong_DV ?? 0,
+      fees?.Tong_PP ?? 0,
       item.Ngay_Lam
         ? window.top.moment(item.Ngay_Lam).format('HH:mm DD-MM-YYYY')
         : 'Không xác định',
@@ -10616,10 +10603,10 @@ function exportServiceSalaryList(member, ShowsX) {
       item.Member?.Phone,
       item.DV_Goc?.ProdTitle,
       item.ID ? item.The_DV?.CardTitle : item.MethodTitle,
-      salaryList[0]?.OrderID ?? '',
+      item.Salary?.salaryList?.[0]?.OrderID ?? '',
       item.ID ? item.ID_Buoi_Dv : `Lớp (${item.ClassID})`,
       item.ID ? item.giabuoi : '',
-      surcharges.map(fee => fee.Title).join(', '),
+      (fees?.DS_PP || []).map(fee => fee.Title).join(', '),
       item.StockName
     ])
   }
