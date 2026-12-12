@@ -13,10 +13,10 @@ const exportCase = source.slice(caseStart, source.indexOf("    case '/nhan-vien/
 const row = {
   ID: 1, OrderServiceID: 21, ID_Buoi_Dv: 22, ClassID: 31,
   Staffs: [{ FullName: 'A' }, { FullName: 'B' }], UserFullName: 'A',
-  LuongCa_PPhi: { Tong_Luong: 1200, Tong_PP: 200, DS_PP: [{ Title: 'X' }, { Title: 'Y' }] },
+  LuongCa_PPhi: { Tong_Luong: 1200, DS_DV: [{ ToPay: 50 }, { ToPay: '30' }], DS_PP: [{ Title: 'X', ToPay: 100 }, { Title: 'Y', ToPay: '20' }] },
   Ngay_Lam: 'date', CreateDate: 'date', Member: { FullName: 'C', Phone: '0123', MobilePhone: '0456' },
   DV_Goc: { ProdTitle: 'Gốc' }, The_DV: { CardTitle: 'Thẻ' }, MethodTitle: 'Lớp Yoga',
-  Salary: { salaryList: [{ OrderID: 11 }] }, giabuoi: 300, StockName: 'S', Stock: { Title: 'S' },
+  Salary: { salaryList: [{ OrderID: 11, StaffID: 1, Value: '500' }, { StaffID: 1, Value: 100 }, { StaffID: 2, Value: 400 }] }, giabuoi: 300, StockName: 'S', Stock: { Title: 'S' },
   Value: 1200, ValueSetup: 1000, ValueExtra: 200, Root: { Title: 'Gốc' }, Prod: { Title: 'Thẻ' },
   Desc: 'Mô tả', TourSalaryRatio: 1.5
 }
@@ -58,6 +58,10 @@ for (const ShowsX of ['1', '3']) {
     const end = ui.indexOf('} else {', split)
     const columns = ShowsX === '1' ? ui.slice(columnsStart, split) : ui.slice(split, end)
     const titles = [...columns.matchAll(/title: '([^']+)'/g)].map(match => match[1].toUpperCase())
+    if (ShowsX === '1') {
+      titles[titles.indexOf('PHỤ PHÍ')] = 'TÊN PHỤ PHÍ'
+      titles.splice(titles.indexOf('LƯƠNG CA VÀ PHỤ PHÍ'), 1, 'LƯƠNG CA', 'PHỤ PHÍ')
+    }
     assert.deepEqual(Array.from(tables[0][0]), titles)
     assert.deepEqual(filterRange, [3, 0, empty ? 1 : 2, titles.length])
     assert(finished)
@@ -69,10 +73,10 @@ for (const ShowsX of ['1', '3']) {
     }
     if (!empty) {
       if (ShowsX === '1') {
-        assert.deepEqual(Array.from(tables[0][1]), [1, 'A, B', 1200, 'HH:mm DD-MM-YYYY', 'C', '0123', 'Gốc', 'Thẻ', 11, 22, 300, 'X, Y', 'S'])
-        assert.equal(tables[0][2][7], 'Lớp Yoga')
-        assert.equal(tables[0][2][9], 'Lớp (31)')
-        assert.equal(tables[0][2][10], '')
+        assert.deepEqual(Array.from(tables[0][1]), [1, 'A, B', 1000, 200, 'HH:mm DD-MM-YYYY', 'C', '0123', 'Gốc', 'Thẻ', 11, 22, 300, 'X, Y', 'S'])
+        assert.equal(tables[0][2][8], 'Lớp Yoga')
+        assert.equal(tables[0][2][10], 'Lớp (31)')
+        assert.equal(tables[0][2][11], '')
       } else {
         assert.equal(tables[0][2][1], 'Lớp (31)')
         assert.equal(tables[0][2][6], '')
@@ -84,8 +88,13 @@ for (const ShowsX of ['1', '3']) {
         assert.deepEqual(formats.filter(([r]) => r === 9).map(([, c]) => c), [4, 5])
       }
       assert(formats.every(([, , format]) => format === '#,##0'))
-      assert.deepEqual(formats.filter(([r]) => r === 3).map(([, c]) => c), ShowsX === '1' ? [2, 10] : [5, 6, 7])
+      assert.deepEqual(formats.filter(([r]) => r === 3).map(([, c]) => c), ShowsX === '1' ? [2, 3, 11] : [5, 6, 7])
     }
   }
 }
-console.log('PASS: service salary headers match UI; service/class rows, totals, formats, and filters work.')
+const rows = vm.runInNewContext(helper + `exportServiceSalaryList({
+  Items: [{}, { LuongCa_PPhi: { DS_DV: [{}, {}], Tong_DV_Extra: 40 } }]
+}, '1')`)
+assert.deepEqual(Array.from(rows[1].slice(2, 4)), [0, 0])
+assert.deepEqual(Array.from(rows[2].slice(2, 4)), [0, 40])
+console.log('PASS service salary split, service/class rows, totals, formats and filters')

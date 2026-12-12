@@ -4615,7 +4615,7 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
 
           // Format only numeric columns; keep dates and phone numbers as text.
           const numericColumns =
-            Data.param.Body.ShowsX === '3' ? [5, 6, 7] : [2, 10]
+            Data.param.Body.ShowsX === '3' ? [5, 6, 7] : [2, 3, 11]
           for (let i = 0; i < arrListLength - 1; i++) {
             for (const c of numericColumns) {
               workbook.getActiveSheet().setFormatter(i + 3, c, '#,##0')
@@ -4632,16 +4632,17 @@ window.EzsExportExcel = function ({ Url, Data, hideLoading }) {
           //auto fit width and height
           //workbook.getActiveSheet().autoFitRow(Data.result.Total + 2);
           workbook.getActiveSheet().autoFitRow(0)
+          const wrapColumn = Data.param.Body.ShowsX === '3' ? 10 : 11
           for (let i = 1; i < column; i++) {
             workbook
               .getActiveSheet()
-              .getCell(i + 3, 10)
+              .getCell(i + 3, wrapColumn)
               .wordWrap(true)
             workbook.getActiveSheet().autoFitColumn(i)
           }
           workbook
             .getActiveSheet()
-            .setColumnWidth(10, 150.0, GC.Spread.Sheets.SheetArea.viewport)
+            .setColumnWidth(wrapColumn, 150.0, GC.Spread.Sheets.SheetArea.viewport)
           for (let i = 1; i < arrListLength; i++) {
             workbook.getActiveSheet().autoFitRow(i + 2)
           }
@@ -10574,7 +10575,8 @@ function exportServiceSalaryList(member, ShowsX) {
   const HeadTable = [
     'STT',
     'TÊN NHÂN VIÊN',
-    'LƯƠNG CA VÀ PHỤ PHÍ',
+    'LƯƠNG CA',
+    'PHỤ PHÍ',
     'NGÀY LÀM',
     'KHÁCH HÀNG',
     'SỐ ĐIỆN THOẠI',
@@ -10583,15 +10585,30 @@ function exportServiceSalaryList(member, ShowsX) {
     'ID ĐƠN HÀNG',
     'ID BUỔI DỊCH VỤ / LỚP',
     'GIÁ BUỔI',
-    'PHỤ PHÍ',
+    'TÊN PHỤ PHÍ',
     'CƠ SỞ'
   ]
   const newExport = [HeadTable]
+  const sumToPay = (sum, row) => sum + Number(row.ToPay || 0)
   for (const [index, item] of (member.Items || []).entries()) {
+    const salaryList = item.Salary?.salaryList || []
+    const fees = item.LuongCa_PPhi
+    const services = fees?.DS_DV || []
+    const surcharges = fees?.DS_PP || []
+    const salary = salaryList.reduce(
+      (sum, row) => sum + Number(row.Value || 0),
+      0
+    )
+    // Some service lists only provide titles and a single total for the row.
+    const serviceFees = services.length && services.every(row => row.ToPay == null)
+      ? Number(fees.Tong_DV || fees.Tong_DV_Extra || 0)
+      : services.reduce(sumToPay, 0)
+
     newExport.push([
       index + 1,
       (item.Staffs || []).map(staff => staff.FullName).join(', '),
-      item.LuongCa_PPhi?.Tong_Luong ?? 0,
+      salary,
+      serviceFees + surcharges.reduce(sumToPay, 0),
       item.Ngay_Lam
         ? window.top.moment(item.Ngay_Lam).format('HH:mm DD-MM-YYYY')
         : 'Không xác định',
@@ -10599,10 +10616,10 @@ function exportServiceSalaryList(member, ShowsX) {
       item.Member?.Phone,
       item.DV_Goc?.ProdTitle,
       item.ID ? item.The_DV?.CardTitle : item.MethodTitle,
-      item.Salary?.salaryList?.[0]?.OrderID ?? '',
+      salaryList[0]?.OrderID ?? '',
       item.ID ? item.ID_Buoi_Dv : `Lớp (${item.ClassID})`,
       item.ID ? item.giabuoi : '',
-      (item.LuongCa_PPhi?.DS_PP || []).map(fee => fee.Title).join(', '),
+      surcharges.map(fee => fee.Title).join(', '),
       item.StockName
     ])
   }
