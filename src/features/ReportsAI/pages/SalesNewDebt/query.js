@@ -58,9 +58,11 @@ export const buildSalesPaymentParams = (
 ) => {
   const from = moment(DateStart || new Date()).format('YYYY-MM-DD')
   const to = moment(DateEnd || DateStart || new Date()).format('YYYY-MM-DD')
+  const stocks = resolveStockIDs(StockIDs, visibleStockIds)
 
   return {
-    StockIDs: resolveStockIDs(StockIDs, visibleStockIds),
+    StockIDs: stocks,
+    StockID: stocks, // r23 kiểm quyền cơ sở bằng ô này
     From: from,
     To: to,
     PayType: toPayType(PayType),

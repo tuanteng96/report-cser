@@ -48,6 +48,7 @@ describe('buildSalesPaymentParams', () => {
   it('tạo đúng object JSON, ngày a - b -> From = a, To = b', () => {
     expect(buildSalesPaymentParams(base, visible)).toEqual({
       StockIDs: '11,22,33',
+      StockID: '11,22,33',
       From: '2026-11-10',
       To: '2026-11-14',
       PayType: 'MOI,NO',
@@ -61,7 +62,7 @@ describe('buildSalesPaymentParams', () => {
       buildSalesPaymentParams({ ...base, StockIDs: [11, 33] }, visible)
     )
     expect(json).toBe(
-      '{"StockIDs":"11,33","From":"2026-11-10","To":"2026-11-14","PayType":"MOI,NO","PageIndex":1,"PageSize":15}'
+      '{"StockIDs":"11,33","StockID":"11,33","From":"2026-11-10","To":"2026-11-14","PayType":"MOI,NO","PageIndex":1,"PageSize":15}'
     )
   })
 
