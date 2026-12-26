@@ -284,7 +284,7 @@ export function CompareStocksPopup({ open, onClose, date, stockIds }) {
                         const v = Number(r[c.key]) || 0
                         const p = share(v, totals[c.key])
                         return (
-                          <td key={c.key} className="num">
+                          <td key={c.key} className="num" data-label={c.title}>
                             <div className={clsx('so-cmp__val', !v && 'zero')}>
                               {fmt(v)}
                             </div>
@@ -310,7 +310,7 @@ export function CompareStocksPopup({ open, onClose, date, stockIds }) {
                     <td></td>
                     <td>Tổng</td>
                     {COLS.map(c => (
-                      <td key={c.key} className="num">
+                      <td key={c.key} className="num" data-label={c.title}>
                         {fmt(totals[c.key])}
                       </td>
                     ))}

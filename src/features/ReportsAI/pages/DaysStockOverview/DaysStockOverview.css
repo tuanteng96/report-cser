@@ -2525,8 +2525,11 @@ button.so-mini:hover {
   border-bottom: 1px solid #eef1f6;
   vertical-align: middle;
 }
-.so-cmp__table tbody tr:hover td {
-  background: #fafbfd;
+/* chỉ tô hàng khi có chuột trên màn rộng: cảm ứng giữ hover sau khi chạm */
+@media (min-width: 768px) and (hover: hover) {
+  .so-cmp__table tbody tr:hover td {
+    background: #fafbfd;
+  }
 }
 .so-cmp__table .num {
   text-align: right;
@@ -2599,15 +2602,6 @@ button.so-mini:hover {
   justify-content: flex-end;
   width: 100%;
 }
-@media (max-width: 767.98px) {
-  .so-cmp__table {
-    table-layout: auto;
-    min-width: 720px;
-  }
-  .so-cmp__filter {
-    margin-left: 0;
-  }
-}
 .so-cmp__go {
   height: 38px;
   padding: 0 16px;
@@ -2653,6 +2647,118 @@ button.so-mini:hover {
   border-bottom: 0;
   font-weight: 700;
   color: #0e1a2e;
+}
+/* điện thoại: tiêu đề + nút đóng 1 hàng, bộ lọc hàng dưới; mỗi cơ sở là 1 thẻ 2×2 */
+@media (max-width: 767.98px) {
+  .so-cmp__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 14px 12px;
+  }
+  .so-cmp__head .so-pop__close {
+    grid-area: 1 / 2;
+  }
+  .so-cmp__filter {
+    grid-area: 2 / 1 / auto / -1;
+    gap: 6px;
+    min-width: 0;
+    margin-left: 0;
+  }
+  .so-cmp__filter .react-datepicker-wrapper {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .so-cmp__go {
+    flex: none;
+    padding: 0 12px;
+  }
+  .so-cmp__wrap {
+    max-height: none;
+    overflow: visible;
+  }
+  .so-cmp__table,
+  .so-cmp__table thead,
+  .so-cmp__table tbody,
+  .so-cmp__table tfoot {
+    display: block;
+  }
+  .so-cmp__table colgroup,
+  .so-cmp__table thead th:not(.num),
+  .so-cmp__table tfoot td:first-child {
+    display: none;
+  }
+  /* tiêu đề cột thành hàng nút sắp xếp */
+  .so-cmp__table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f7f9fc;
+    border-bottom: 1px solid #e4e8f0;
+  }
+  .so-cmp__table thead tr {
+    display: flex;
+    overflow-x: auto;
+  }
+  .so-cmp__table thead th {
+    position: static;
+    flex: 1 0 auto;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+  }
+  .so-cmp__table thead .num .so-cmp__sort {
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+  .so-cmp__table tbody tr,
+  .so-cmp__table tfoot tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f6;
+  }
+  .so-cmp__table tbody td,
+  .so-cmp__table tfoot td {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .so-cmp__table tbody td:first-child {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+  }
+  .so-cmp__table td:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .so-cmp__table tbody td:nth-child(2) {
+    min-height: 24px;
+    padding-left: 34px;
+    white-space: normal;
+  }
+  .so-cmp__table td.num {
+    text-align: left;
+  }
+  .so-cmp__table td.num::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #75839a;
+  }
+  .so-cmp__share {
+    justify-content: flex-start;
+  }
+  .so-cmp__table tfoot {
+    background: #f7f9fc;
+  }
 }
 .sr-only {
   position: absolute;
