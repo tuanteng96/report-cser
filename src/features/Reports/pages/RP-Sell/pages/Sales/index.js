@@ -24,6 +24,146 @@ import 'moment/locale/vi'
 
 moment.locale('vi')
 
+const getDateToFromV2 = ({ checkout_time, DateStart, DateEnd }) => {
+  let isSkips = false
+
+  let newDateStart = null
+  let newDateEnd = null
+
+  if (checkout_time) {
+    if (DateStart) {
+      if (
+        moment().format('DD-MM-YYYY') === moment(DateStart).format('DD-MM-YYYY')
+      ) {
+        let CrOut = moment().set({
+          hours: '00',
+          minute: '00'
+        })
+        let CrOutEnd = moment().set({
+          hours: checkout_time.split(';')[1].split(':')[0],
+          minute: checkout_time.split(';')[1].split(':')[1]
+        })
+
+        let now = moment()
+
+        if (now.isBetween(CrOut, CrOutEnd, null, '[]')) {
+          newDateStart = moment(DateStart)
+            .subtract(1, 'days')
+            .set({
+              hours: checkout_time.split(';')[1].split(':')[0],
+              minute: checkout_time.split(';')[1].split(':')[1],
+              second: '00'
+            })
+            .toDate()
+        } else {
+          newDateStart = moment(DateStart)
+            .set({
+              hours: checkout_time.split(';')[1].split(':')[0],
+              minute: checkout_time.split(';')[1].split(':')[1],
+              second: '00'
+            })
+            .toDate()
+        }
+      } else {
+        newDateStart = moment(DateStart)
+          .set({
+            hours: '00',
+            minute: '00',
+            second: '00'
+          })
+          .toDate()
+      }
+    }
+    if (DateEnd) {
+      if (
+        moment().format('DD-MM-YYYY') === moment(DateEnd).format('DD-MM-YYYY')
+      ) {
+        let CrIn = moment()
+          .subtract(1, 'days')
+          .set({
+            hours: checkout_time.split(';')[0].split(':')[0],
+            minute: checkout_time.split(';')[0].split(':')[1]
+          })
+        let CrInEnd = moment().subtract(1, 'days').set({
+          hours: '23',
+          minute: '59'
+        })
+        let CrOut = moment().set({
+          hours: '00',
+          minute: '00'
+        })
+        let CrOutEnd = moment().set({
+          hours: checkout_time.split(';')[1].split(':')[0],
+          minute: checkout_time.split(';')[1].split(':')[1]
+        })
+
+        let now = moment()
+
+        if (now.isBetween(CrIn, CrInEnd, null, '[]')) {
+          newDateEnd = moment(DateEnd)
+            .add(1, 'days')
+            .set({
+              hours: checkout_time.split(';')[1].split(':')[0],
+              minute: checkout_time.split(';')[1].split(':')[1],
+              second: '00'
+            })
+            .toDate()
+        } else if (now.isBetween(CrOut, CrOutEnd, null, '[]')) {
+          isSkips = true
+          newDateEnd = moment(DateEnd)
+            .set({
+              hours: checkout_time.split(';')[1].split(':')[0],
+              minute: checkout_time.split(';')[1].split(':')[1],
+              second: '00'
+            })
+            .toDate()
+        } else {
+          newDateEnd = moment(DateEnd)
+            .add(1, 'days')
+            .set({
+              hours: checkout_time.split(';')[1].split(':')[0],
+              minute: checkout_time.split(';')[1].split(':')[1],
+              second: '00'
+            })
+            .toDate()
+        }
+      } else {
+        newDateEnd = moment(DateEnd)
+          .set({
+            hours: '23',
+            minute: '59',
+            second: '59'
+          })
+          .toDate()
+      }
+    }
+  } else {
+    newDateStart = DateStart
+      ? moment(DateStart)
+          .set({
+            hours: '00',
+            minute: '00',
+            second: '00'
+          })
+          .toDate()
+      : null
+    newDateEnd = DateEnd
+      ? moment(DateEnd)
+          .set({
+            hours: '23',
+            minute: '59',
+            second: '59'
+          })
+          .toDate()
+      : null
+  }
+  return {
+    isSkips,
+    DateStart: newDateStart,
+    DateEnd: newDateEnd
+  }
+}
+
 function Sales(props) {
   const { CrStockID, Stocks, GlobalConfig } = useSelector(({ auth }) => ({
     CrStockID: auth?.Info?.CrStockID || '',
@@ -113,6 +253,12 @@ function Sales(props) {
 
   const getOverviewSell = (isLoading = true, callback) => {
     isLoading && setLoading(true)
+
+    let { DateStart, DateEnd, isSkips } = getDateToFromV2({
+      ...filters,
+      checkout_time: GlobalConfig?.Admin?.checkout_time
+    })
+
     const newFilters = {
       StockID: filters.StockID,
       DateStart: filters.DateStart
@@ -120,6 +266,16 @@ function Sales(props) {
         : null,
       DateEnd: filters.DateEnd
         ? moment(filters.DateEnd).format('DD/MM/yyyy')
+        : null
+    }
+
+    if (GlobalConfig?.Admin?.checkout_time) {
+      newFilters.DateStart = DateStart
+        ? moment(DateStart).format('DD/MM/yyyy HH:mm')
+        : null
+
+      newFilters.DateEnd = DateEnd
+        ? moment(DateEnd).format('DD/MM/yyyy HH:mm')
         : null
     }
 
@@ -171,9 +327,20 @@ function Sales(props) {
 
   const getListServices = (isLoading = true, callback) => {
     isLoading && setLoadingTable(true)
+
+    let { DateStart, DateEnd, isSkips } = getDateToFromV2({
+      ...filters,
+      checkout_time: GlobalConfig?.Admin?.checkout_time
+    })
+
     reportsApi
       .getListSell({
-        ...BrowserHelpers.getRequestParamsList(filters),
+        ...BrowserHelpers.getRequestParamsList({
+          filters,
+          DateStart: DateStart,
+          DateEnd: DateEnd,
+          isSetTime: true
+        }),
         ShowsX: filters.ShowsX === '11' ? '1' : filters.ShowsX
       })
       .then(({ data }) => {
@@ -586,6 +753,11 @@ function Sales(props) {
   }
 
   const onExport = async () => {
+    let { DateStart, DateEnd, isSkips } = getDateToFromV2({
+      ...filters,
+      checkout_time: GlobalConfig?.Admin?.checkout_time
+    })
+
     PermissionHelpers.ExportExcel({
       FuncStart: () => setLoadingExport(true),
       FuncEnd: () => setLoadingExport(false),
@@ -594,6 +766,8 @@ function Sales(props) {
           BrowserHelpers.getRequestParamsList(
             {
               ...filters,
+              DateStart: DateStart,
+              DateEnd: DateEnd,
               ShowsX: filters.ShowsX === '11' ? '1' : filters.ShowsX,
               ShowsX2: filters.ShowsX === '11'
             },

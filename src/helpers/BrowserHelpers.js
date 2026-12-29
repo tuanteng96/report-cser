@@ -55,21 +55,31 @@ export const BrowserHelpers = {
       params.DateStart = filters.DateStart
         ? moment(filters.DateStart).format('DD/MM/yyyy')
         : null
-    }
-    if ('Banknumber' in filters) {
-      params.Banknumber = filters.Banknumber
-        ? filters.Banknumber.map(x => x.value).toString()
-        : ''
+      if (filters?.isSetTime) {
+        params.DateStart = filters.DateStart
+          ? moment(filters.DateStart).format('DD/MM/yyyy HH:mm')
+          : null
+      }
     }
     if ('DateEnd' in filters) {
       params.DateEnd = filters.DateEnd
         ? moment(filters.DateEnd).format('DD/MM/yyyy')
         : null
+      if (filters?.isSetTime) {
+        params.DateEnd = filters.DateEnd
+          ? moment(filters.DateEnd).format('DD/MM/yyyy HH:mm')
+          : null
+      }
       if (filters?.DateEndTime) {
         params.DateEnd = filters.DateEnd
           ? moment(filters.DateEnd).format('DD/MM/yyyy HH:mm:ss')
           : null
       }
+    }
+    if ('Banknumber' in filters) {
+      params.Banknumber = filters.Banknumber
+        ? filters.Banknumber.map(x => x.value).toString()
+        : ''
     }
     if ('From' in filters) {
       params.From = filters.From
@@ -426,11 +436,21 @@ export const BrowserHelpers = {
       params.DateStart = filters.DateStart
         ? moment(filters.DateStart).format('DD/MM/yyyy')
         : null
+      if (filters?.isSetTime) {
+        params.DateStart = filters.DateStart
+          ? moment(filters.DateStart).format('DD/MM/yyyy HH:mm')
+          : null
+      }
     }
     if ('DateEnd' in filters) {
       params.DateEnd = filters.DateEnd
         ? moment(filters.DateEnd).format('DD/MM/yyyy')
         : null
+      if (filters?.isSetTime) {
+        params.DateEnd = filters.DateEnd
+          ? moment(filters.DateEnd).format('DD/MM/yyyy HH:mm')
+          : null
+      }
     }
     if ('OSFrom' in filters) {
       params.OSFrom = filters.OSFrom
